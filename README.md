@@ -25,7 +25,7 @@ tlarray パッケージへの依存関係を解消. 人名索引機能 (\namelab
 枝分かれしていた `askw.sty` と `askw3.sty` を `askw.sty` に統合．数学記号とノートの体裁のひな形を追加．ライセンスを MIT に変更．v2.11 から動作が変わる点は説明書の「Update History」を参照．
 
 #### v4.0, 2026/12/22
-使っていない機能を削除し，`\citechange` を ua-jecon に移した．定理の枠を tcolorbox でも組めるようにした．一覧は説明書の「Update History」を参照．
+使っていない機能を削除した．定理の枠を tcolorbox でも組めるようにした．一覧は説明書の「Update History」を参照．
 ### 前提環境
 
 * TeX エンジン： pTeX/upTeX
