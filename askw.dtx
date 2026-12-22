@@ -1,7 +1,7 @@
 % 
 % ^^A askw.dtx
 %
-% \CheckSum{2801}
+% \CheckSum{2802}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -433,6 +433,9 @@
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{askw}[2026/12/22 v3.0 Personal macro collection]
 
+%% --------------------------------------------------------------------
+%% 準備
+%% --------------------------------------------------------------------
 \RequirePackage{xkeyval}
 \RequirePackage{amsmath,amssymb,amsthm} %%\let\@xp\expandafter
 \RequirePackage{ascmac}
@@ -447,10 +450,10 @@
 \def\m@syu@zero@elt{\relax}
 
 \def\m@syu@delete@define#1{\g@addto@macro\m@syu@elt{\let#1=\relax}}
-%%
-%%///Define error message
-%%
 
+%% --------------------------------------------------------------------
+%% エラー・警告・情報の文面
+%% --------------------------------------------------------------------
 \def\@m@syu@toosmall{\PackageError{askw.sty}{The setenum argument must be 5 or more}\@ehd}
 \def\@m@syu@samename{\PackageError{askw.sty}{This person is already registered}\@ehd}
 \def\@m@syu@eqvlabel{\PackageError{askw.sty}{Use the specified argument}\@ehd}
@@ -463,13 +466,48 @@
 \def\@m@syu@alreadytitlesetted{\PackageWarning{askw.sty}{Title data are already setted, but I updated them.}}
 \def\m@syu@fontselected#1{\PackageInfo{askw.sty}{Font ``\protect#1\space " is loaded.}}
 \def\m@syu@packageloaded#1{\PackageInfo{askw.sty}{Package ``\protect#1\space " is loaded.}}
-%%
-%%///End of define error message
-%%
 
-%%
-%%///Define Package Option
-%%
+%% --------------------------------------------------------------------
+%% 共通の変数
+%% --------------------------------------------------------------------
+\newcount\m@syu
+\newcount\m@syu@
+\newcount\m@syu@@
+
+\newcount\m@syu@name
+\newcount\m@syu@sort@length
+\newcount\c@m@syu@eqv
+\newcount\c@m@syu@cite
+\newcount\c@m@syu@cite@
+
+\newlength\m@syu@length
+\newlength\m@syu@length@
+\newlength\m@syu@length@@
+
+\m@syu@name=\z@
+\c@m@syu@eqv=\z@
+
+%% --------------------------------------------------------------------
+%% 共通の内部命令（省略可能引数を2つまで読む．\part と \ses で使う）
+%% --------------------------------------------------------------------
+\def\m@syu@finalrun{\relax}
+
+\def\m@syu@get@one[#1]{%
+  \def\m@syu@label@one{#1}%
+  \@ifnextchar[{\m@syu@get@two}{%
+    \def\m@syu@label@two{\empty}%
+    \m@syu@finalrun
+  }%
+}
+
+\def\m@syu@get@two[#1]{%
+  \def\m@syu@label@two{#1}%
+  \m@syu@finalrun
+}
+
+%% --------------------------------------------------------------------
+%% オプション：宣言
+%% --------------------------------------------------------------------
 \def\addoption#1{
   \@xp\newif\csname if@#1\endcsname
   \csname @#1false\endcsname
@@ -536,7 +574,9 @@
 %%---Enable option
 \ProcessOptions
 
-%%---Define Option behaived
+%% --------------------------------------------------------------------
+%% オプション：動作
+%% --------------------------------------------------------------------
 %% links は廃止予定（互換のために残している）
 \optiondef{links}{%
   \@ifpackageloaded{hyperref}{}{%
@@ -713,27 +753,10 @@
     \fi
   \fi
 }
-%%///End of Define Package option
-%%
-%%---Make new counter,length
-\newcount\m@syu
-\newcount\m@syu@
-\newcount\m@syu@@
 
-\newcount\m@syu@name
-\newcount\m@syu@sort@length
-\newcount\c@m@syu@eqv
-\newcount\c@m@syu@cite
-\newcount\c@m@syu@cite@
-
-\newlength\m@syu@length
-\newlength\m@syu@length@
-\newlength\m@syu@length@@
-
-\m@syu@name=\z@
-\c@m@syu@eqv=\z@
-
-%%%//Define theorem environment
+%% --------------------------------------------------------------------
+%% 定理環境
+%% --------------------------------------------------------------------
 \newcommand{\makethm}{\@ifstar{\makethm@star}{\makethm@nonstar}}
 \@onlypreamble{\makethm}
 
@@ -868,6 +891,17 @@
     \if@thmlinebreak\quad\par\fi}%
 }
 
+\newif\if@m@syu@eng
+\@m@syu@engfalse
+
+\def\m@syu@afterpunct{%
+  \if@m@syu@eng
+    .
+  \else
+     \textbf{．}
+   \fi
+}
+
 \renewenvironment{proof}[1][\proofname]{%
   \pushQED{\qed}%
   \normalfont \topsep6\p@\@plus6\p@\relax
@@ -884,17 +918,6 @@
   \fi
   {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
 }{\popQED\endtrivlist\@endpefalse}
-
-\newif\if@m@syu@eng
-\@m@syu@engfalse
-
-\def\m@syu@afterpunct{%
-  \if@m@syu@eng
-    .
-  \else
-     \textbf{．}
-   \fi
-}
 
 \newenvironment{answer}[1][\textbf{解答}]{%
   \let\m@syu@qed\qedsymbol
@@ -919,10 +942,9 @@
   \let\qedsymbol\m@syu@qed
 }
 
-%%
-%%///End of define theorem environment
-%%
-%%---Rewrite \part
+%% --------------------------------------------------------------------
+%% 部の見出しと番号
+%% --------------------------------------------------------------------
 %%% \partの書き換えにより,本来の\part[<text>]{<text>}は\part[<text>][]{<text>}で得られるようになる.
 
 \def\part{%
@@ -1028,179 +1050,41 @@
   \vskip 3ex
   \@afterheading
 }
-%%---Internal definition (only use in this package)
 
-\def\equiv@label{%
-  \m@syu=\@ne\relax
-  \def\item{%
-    \ifnum\m@syu@@=\@enumdepth
-      \ifnum \m@syu>\@ne\relax
-        \par\noindent
-      \fi
-      \bgroup\interlinepenalty\@M
-      \ifnum \m@syu=\@ne\relax
-        \mbox{($\Longrightarrow$)}%
-      \else
-        \mbox{($\Longleftarrow$)}%
-      \fi
-      \global\advance\m@syu\@ne\relax\\\quad\egroup
-    \else
-      \m@syu@eqv@item
-    \fi
-  }%
-}
-
-\def\equiv@label@roman{\romannumeral}
-\def\equiv@label@Roman{\@xp\@Roman}
-\def\equiv@label@arabic{\relax}
-\def\equiv@label@alph{\@xp\@alph}
-\def\equiv@label@Alph{\@xp\@Alph}
-\def\equiv@label@kanzi{\kansuji}
-
-\def\equiv@temp{\romannumeral}
-
-\def\m@syu@eqv@parametorcheck#1{\@m@syu@eqv@parametorcheck#1->->\@nil}
-\def\@m@syu@eqv@parametorcheck#1->#2->#3\@nil{
-  \def\m@syu@eqv@firstparam{#1}
-  \def\m@syu@eqv@secondparam{#2}
-}
-
-\def\equiv@label@{%
-  \m@syu=\@ne\relax
-  \renewcommand{\item}[1][0]{%
-    \ifnum \@enumdepth=\m@syu@@\relax
-      \ifnum \m@syu>\@ne\relax
-        \par\noindent
-      \fi
-      \m@syu@eqv@parametorcheck{##1}\relax
-      \ifx\m@syu@eqv@secondparam\empty
-        \ifnum \m@syu@eqv@firstparam=\z@\relax
-          \m@syu@=\m@syu\relax
-          \global\advance\m@syu@\@ne\relax
-        \else
-          \m@syu=\m@syu@eqv@firstparam\relax
-          \m@syu@=\m@syu\relax
-          \global\advance\m@syu@\@ne\relax
-        \fi
-      \else
-        \m@syu=\m@syu@eqv@firstparam\relax
-        \m@syu@=\m@syu@eqv@secondparam\relax
-      \fi
-      \bgroup\interlinepenalty\@M
-      \ifnum \m@syu=\c@m@syu@eqv\relax
-        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\@ne)}%
-      \else
-        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\m@syu@)}%
-      \fi
-      \global\advance\m@syu\@ne\relax\\\quad\egroup
-    \else
-      \m@syu@eqv@item
-    \fi
-  }%
-}
-
-\def\namelabel@push#1#2#3{%
-  \ifnum\m@syu@name=\z@
-    \def\m@syu@named{\relax}%
-    \global\advance\m@syu@name\@ne
-    \@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
-    \@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
-    \@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
+\let\m@syu@partchanged\relax
+\newcounter{m@syu@part}
+\newcommand{\thepartchange}[1][Alph]{%
+  \setcounter{m@syu@part}{0}%
+  \def\m@syu@partchanged{changed}%
+  \let\m@syu@orig@thepart\thepart
+  \newcount\m@syu@part@save
+  \m@syu@part@save=\c@part\relax
+  \@xp\let\@xp\partchange@temp\csname equiv@label@#1\endcsname\relax
+  \ifx\partchange@temp\equiv@label@roman
   \else
-    \def\m@syu@namelabelchk{#1}%
-    \global\advance\m@syu@name\@ne
-    \m@syu=\@ne
-    \@whilenum\m@syu<\m@syu@name
-    \do{%
-      \@xp\ifx\csname m@syu@name@\the\m@syu\endcsname\m@syu@namelabelchk
-        \@m@syu@samename
-      \fi
-      \global\advance\m@syu\@ne
-    }%
-    \@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
-    \@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
-    \@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
-  \fi
-}
-
-\def\namelabel@#1#2#3{%
-  \namelabel@push{#1}{#2}{#3}%
-  \footnotetext{#1,#2-#3}%
-}
-
-\def\namelabel@@#1#2#3{%
-    \namelabel@push{#1}{#2}{#3}%
-    \footnote{#1,#2-#3}%
-}
-
-\def\m@syu@finalrun{\relax}
-
-\def\m@syu@get@one[#1]{%
-  \def\m@syu@label@one{#1}%
-  \@ifnextchar[{\m@syu@get@two}{%
-    \def\m@syu@label@two{\empty}%
-    \m@syu@finalrun
-  }%
-}
-
-\def\m@syu@get@two[#1]{%
-  \def\m@syu@label@two{#1}%
-  \m@syu@finalrun
-}
-
-%%
-%%///Define command which used preamble
-\newcommand{\setenumdepth}[1]{%
-  \ifnum #1<5 \@m@syu@toosmall
+  \ifx\partchange@temp\equiv@label@Roman
   \else
-  \m@syu=#1\relax
-  \def\list##1##2{%
-    \ifnum \@listdepth >\m@syu
-      \@toodeep
-    \else
-      \global\advance\@listdepth\@ne
-    \fi
-    \rightmargin\z@
-    \listparindent\z@
-    \itemindent\z@
-    \csname @list\romannumeral\the\@listdepth\endcsname
-    \def\@itemlabel{##1}%
-    \let\makelabel\@mklab
-    \@nmbrlistfalse
-    ##2\relax
-    \@trivlist
-    \parskip\parsep
-    \parindent\listparindent
-    \advance\linewidth -\rightmargin
-    \advance\linewidth -\leftmargin
-    \advance\@totalleftmargin \leftmargin
-    \parshape \@ne \@totalleftmargin \linewidth
-    \ignorespaces
-  }
-  \m@syu=\thr@@\relax
-  \@whilenum \m@syu<#1 \relax
-  \do{\@definecounter{enum\romannumeral\the\m@syu}%
-    \advance\m@syu\@ne}%
-  \@definecounter{enum\romannumeral\the\m@syu}%
-  \def\enumerate{%
-    \ifnum \@enumdepth >#1 \@toodeep\else
-    \advance\@enumdepth \@ne
-    \edef\@enumctr{enum\romannumeral\the\@enumdepth}\fi
-    \@ifnextchar[{\@@enum@}{\@enum@}}%
-  \fi
+  \ifx\partchange@temp\equiv@label@kanzi
+  \else
+  \ifx\partchange@temp\equiv@label@arabic
+  \else
+  \ifx\partchange@temp\equiv@label@Alph
+  \else
+  \ifx\partchange@temp\equiv@label@alph
+  \else
+    \@m@syu@eqvlabel %Error message
+  \fi\fi\fi\fi\fi\fi
+  \gdef\thepart{\partchange@temp\the\c@m@syu@part}%
+}
+\newcommand{\thepartchangefinish}{%
+  \let\m@syu@partchanged\relax
+  \let\thepart\m@syu@orig@thepart
+  \c@part=\m@syu@part@save
 }
 
-\newcommand{\myheader}[1]{%
-  \pagestyle{fancy}%
-  \def\sectionmark##1{\markright{%
-      \ifnum \c@secnumdepth >\z@ \thesection \hskip1\zw\fi
-      ##1}}%
-  \lhead{\nouppercase{\leftmark}}%
-  \chead{#1}%
-  \rhead{\nouppercase{\rightmark}}%
-  \fancyfoot[C]{\thepage}%
-}
-
+%% --------------------------------------------------------------------
+%% 表題と柱
+%% --------------------------------------------------------------------
 \newif\ifm@syu@setmytitle
 \m@syu@setmytitlefalse
 
@@ -1281,84 +1165,226 @@
   }
 }
 
-%%
-%%///End of defining about command which used preamble
-%%
-%%---About consecutive number
-\let\m@syu@partchanged\relax
-\newcounter{m@syu@part}
-\newcommand{\thepartchange}[1][Alph]{%
-  \setcounter{m@syu@part}{0}%
-  \def\m@syu@partchanged{changed}%
-  \let\m@syu@orig@thepart\thepart
-  \newcount\m@syu@part@save
-  \m@syu@part@save=\c@part\relax
-  \@xp\let\@xp\partchange@temp\csname equiv@label@#1\endcsname\relax
-  \ifx\partchange@temp\equiv@label@roman
-  \else
-  \ifx\partchange@temp\equiv@label@Roman
-  \else
-  \ifx\partchange@temp\equiv@label@kanzi
-  \else
-  \ifx\partchange@temp\equiv@label@arabic
-  \else
-  \ifx\partchange@temp\equiv@label@Alph
-  \else
-  \ifx\partchange@temp\equiv@label@alph
-  \else
-    \@m@syu@eqvlabel %Error message
-  \fi\fi\fi\fi\fi\fi
-  \gdef\thepart{\partchange@temp\the\c@m@syu@part}%
-}
-\newcommand{\thepartchangefinish}{%
-  \let\m@syu@partchanged\relax
-  \let\thepart\m@syu@orig@thepart
-  \c@part=\m@syu@part@save
+\newcommand{\myheader}[1]{%
+  \pagestyle{fancy}%
+  \def\sectionmark##1{\markright{%
+      \ifnum \c@secnumdepth >\z@ \thesection \hskip1\zw\fi
+      ##1}}%
+  \lhead{\nouppercase{\leftmark}}%
+  \chead{#1}%
+  \rhead{\nouppercase{\rightmark}}%
+  \fancyfoot[C]{\thepage}%
 }
 
-%% m@syu@ams@<key> は ua-jecon.bst が .aux に書き出すラベル．
-%% 内部命令は ua-jecon.sty の \acite のものを上書きしないように askw@ で始める．
-\def\askw@cite@#1{[\csname m@syu@ams@\askw@cite@temp\endcsname, #1]}
-\def\askw@cite{[\csname m@syu@ams@\askw@cite@temp\endcsname]}
+%% --------------------------------------------------------------------
+%% 箇条書き
+%% --------------------------------------------------------------------
+%%%\thenumXX={hoge}
+%%%\p@enumXX={\theenumXX}
+%%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
+\newcount\c@sakura
+\newenvironment{sakura}
+  {\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\c@sakura\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+    (\romannumeral\the\c@sakura)}%
+    \setlength{\parindent}{1em}%
+  }{\end{enumerate}}
 
-\let\askw@cite@alt@\askw@cite@
-\let\askw@cite@alt\askw@cite
+\newenvironment{itemizecircle}
+  {\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+    ${\the\m@syu}^{\circ}$)}%
+    \setlength{\parindent}{1em}%
+  }{\end{enumerate}}
 
-\newcommand{\citechange}{%
-  \let\orig@cite\cite
-  \def\cite##1{%
-    \if@filesw\immediate\write\@auxout{\string\citation{##1}}\fi
-    \c@m@syu@cite=\z@\relax
-    \c@m@syu@cite@=\z@\relax
-    \let\askw@cite@\askw@cite@alt@
-    \let\askw@cite\askw@cite@alt
-    \@for\member:=##1\do{\advance\c@m@syu@cite\@ne}%
-    \@for\member:=##1\do{%
-      \ifnum\c@m@syu@cite=\@ne\relax
-        \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-          \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
+\newenvironment{bracketitemize}
+{\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+      $({\the\m@syu})$}%
+    \setlength{\parindent}{1em}%
+  }{\end{enumerate}}
+
+\@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
+}{
+  \newenvironment{step}
+  {\begin{enumerate}
+      \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+      {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+        Step~\the\m@syu.}%
+      \setlength{\parindent}{1em}%
+    }{\end{enumerate}}
+}
+
+\newenvironment{defiterm}[2][0em]
+{\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+      (#2\the\m@syu)}\setlength{\leftskip}{#1}}
+{\end{enumerate}}
+
+%% v2.11 の askw3.sty での環境名
+\let\romanitemize\sakura
+\let\endromanitemize\endsakura
+\let\circleitemize\itemizecircle
+\let\endcircleitemize\enditemizecircle
+\let\numitemize\bracketitemize
+\let\endnumitemize\endbracketitemize
+
+\newcommand{\reitem}[1]{%
+  \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+  {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+  (#1{\the\m@syu})%
+  }%
+}
+
+\newcommand{\setenumdepth}[1]{%
+  \ifnum #1<5 \@m@syu@toosmall
+  \else
+  \m@syu=#1\relax
+  \def\list##1##2{%
+    \ifnum \@listdepth >\m@syu
+      \@toodeep
+    \else
+      \global\advance\@listdepth\@ne
+    \fi
+    \rightmargin\z@
+    \listparindent\z@
+    \itemindent\z@
+    \csname @list\romannumeral\the\@listdepth\endcsname
+    \def\@itemlabel{##1}%
+    \let\makelabel\@mklab
+    \@nmbrlistfalse
+    ##2\relax
+    \@trivlist
+    \parskip\parsep
+    \parindent\listparindent
+    \advance\linewidth -\rightmargin
+    \advance\linewidth -\leftmargin
+    \advance\@totalleftmargin \leftmargin
+    \parshape \@ne \@totalleftmargin \linewidth
+    \ignorespaces
+  }
+  \m@syu=\thr@@\relax
+  \@whilenum \m@syu<#1 \relax
+  \do{\@definecounter{enum\romannumeral\the\m@syu}%
+    \advance\m@syu\@ne}%
+  \@definecounter{enum\romannumeral\the\m@syu}%
+  \def\enumerate{%
+    \ifnum \@enumdepth >#1 \@toodeep\else
+    \advance\@enumdepth \@ne
+    \edef\@enumctr{enum\romannumeral\the\@enumdepth}\fi
+    \@ifnextchar[{\@@enum@}{\@enum@}}%
+  \fi
+}
+
+%% --------------------------------------------------------------------
+%% 同値条件の証明（eqv 環境）
+%% --------------------------------------------------------------------
+\def\equiv@label@roman{\romannumeral}
+\def\equiv@label@Roman{\@xp\@Roman}
+\def\equiv@label@arabic{\relax}
+\def\equiv@label@alph{\@xp\@alph}
+\def\equiv@label@Alph{\@xp\@Alph}
+\def\equiv@label@kanzi{\kansuji}
+
+\def\equiv@temp{\romannumeral}
+
+\def\equiv@label{%
+  \m@syu=\@ne\relax
+  \def\item{%
+    \ifnum\m@syu@@=\@enumdepth
+      \ifnum \m@syu>\@ne\relax
+        \par\noindent
+      \fi
+      \bgroup\interlinepenalty\@M
+      \ifnum \m@syu=\@ne\relax
+        \mbox{($\Longrightarrow$)}%
+      \else
+        \mbox{($\Longleftarrow$)}%
+      \fi
+      \global\advance\m@syu\@ne\relax\\\quad\egroup
+    \else
+      \m@syu@eqv@item
+    \fi
+  }%
+}
+
+\def\m@syu@eqv@parametorcheck#1{\@m@syu@eqv@parametorcheck#1->->\@nil}
+\def\@m@syu@eqv@parametorcheck#1->#2->#3\@nil{
+  \def\m@syu@eqv@firstparam{#1}
+  \def\m@syu@eqv@secondparam{#2}
+}
+
+\def\equiv@label@{%
+  \m@syu=\@ne\relax
+  \renewcommand{\item}[1][0]{%
+    \ifnum \@enumdepth=\m@syu@@\relax
+      \ifnum \m@syu>\@ne\relax
+        \par\noindent
+      \fi
+      \m@syu@eqv@parametorcheck{##1}\relax
+      \ifx\m@syu@eqv@secondparam\empty
+        \ifnum \m@syu@eqv@firstparam=\z@\relax
+          \m@syu@=\m@syu\relax
+          \global\advance\m@syu@\@ne\relax
+        \else
+          \m@syu=\m@syu@eqv@firstparam\relax
+          \m@syu@=\m@syu\relax
+          \global\advance\m@syu@\@ne\relax
         \fi
       \else
-        \let\askw@cite@\relax
-        \let\askw@cite\relax
-        \advance\c@m@syu@cite@\@ne\relax
-        \ifnum\c@m@syu@cite@<\c@m@syu@cite\relax
-          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-          \fi
-          [\csname m@syu@ams@\member\endcsname,
-        \else
-          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-          \fi
-          \csname m@syu@ams@\member\endcsname]%
-        \fi
-      \fi}%
-    \xdef\askw@cite@temp{##1}\@ifstar\askw@cite@\askw@cite
-  }
+        \m@syu=\m@syu@eqv@firstparam\relax
+        \m@syu@=\m@syu@eqv@secondparam\relax
+      \fi
+      \bgroup\interlinepenalty\@M
+      \ifnum \m@syu=\c@m@syu@eqv\relax
+        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\@ne)}%
+      \else
+        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\m@syu@)}%
+      \fi
+      \global\advance\m@syu\@ne\relax\\\quad\egroup
+    \else
+      \m@syu@eqv@item
+    \fi
+  }%
 }
 
-%%///Define command which used article
+\newenvironment{eqv}[1][0]
+  {\par
+  \c@m@syu@eqv=#1\relax
+  \m@syu@@=\@enumdepth
+  \let\m@syu@eqv@item=\item
+  \noindent\bgroup
+  \ifnum \c@m@syu@eqv=\z@\relax
+    \equiv@label
+  \else
+    \equiv@label@
+  \fi}{\egroup\gdef\equiv@temp{\romannumeral}}
+
+\newcommand\eqvlabelset[1]{%
+  \@xp\let\@xp\equiv@temp\csname equiv@label@#1\endcsname\relax
+  \ifx\equiv@temp\equiv@label@roman
+    \else
+  \ifx\equiv@temp\equiv@label@Roman
+    \else
+  \ifx\equiv@temp\equiv@label@kanzi
+    \else
+  \ifx\equiv@temp\equiv@label@arabic
+    \else
+  \ifx\equiv@temp\equiv@label@Alph
+    \else
+  \ifx\equiv@temp\equiv@label@alph
+    \else
+      \@m@syu@eqvlabel
+  \fi\fi\fi\fi\fi\fi
+}
+
+%% --------------------------------------------------------------------
+%% 数式
+%% --------------------------------------------------------------------
 \newcommand{\mkset}[2]{\left\{#1 \mathrel{}\middle|\mathrel{} #2\right\}}
 
 %% \spanned{a} -> <a>，\spanned{a}{b} と \spanned[b]{a} -> <a|b>
@@ -1384,9 +1410,6 @@
 }
 \def\askw@spanned@two#1#2{\left\langle #1\mathrel{}\middle|\mathrel{}#2\right\rangle}
 
-\newcommand{\myRoman}[1]{\@Roman#1}
-\newcommand{\myroman}[1]{\@roman#1}
-
 \newcommand{\nitem}{\@ifnextchar<{\@nitem@}{\def\nitem@temp{1}\@nitem}}
 
 \def\@nitem@<#1>{%
@@ -1394,6 +1417,31 @@
   \@nitem}
 
 \newcommand{\@nitem}[2][n]{#2_\nitem@temp,\dots,#2_{#1}}
+
+\newcommand{\nplace}[2]{%
+  \ifnum #1>\z@ \relax
+    \m@syu=\@ne\relax
+    \@whilenum\m@syu<#1\relax
+    \do{{#2}_{\the\m@syu},\advance\m@syu\@ne\relax}%
+    {#2}_{#1}%
+  \fi
+}
+
+\newcommand{\ntimes}[2]{%
+  \m@syu=\@ne\relax
+  \@whilenum\m@syu<#1\relax
+  \do{#2\relax\advance\m@syu\@ne}%
+  #2
+}
+
+\newcommand{\ithone}[1][i]{\mathop{\vphantom=\hat{1}}\limits^{\scriptscriptstyle{#1}}}
+
+\newcommand{\mif}[4]{%Zenkaku
+  \begin{cases}
+    #1&（#2\text{のとき．}）\\
+    #3&（#4\text{のとき．}）
+  \end{cases}%
+}
 
 \let\m@syu@cdots=\cdots
 \let\m@syu@cdot=\cdot
@@ -1415,52 +1463,9 @@
   }
 }
 
-\newcommand{\quo}[1]{``#1''}
-
-%% ここから v2.11 の askw3.sty だけにあった命令
-
-\newcommand{\nplace}[2]{%
-  \ifnum #1>\z@ \relax
-    \m@syu=\@ne\relax
-    \@whilenum\m@syu<#1\relax
-    \do{{#2}_{\the\m@syu},\advance\m@syu\@ne\relax}%
-    {#2}_{#1}%
-  \fi
-}
-
-\newcommand{\ntimes}[2]{%
-  \m@syu=\@ne\relax
-  \@whilenum\m@syu<#1\relax
-  \do{#2\relax\advance\m@syu\@ne}%
-  #2
-}
-
-\newcommand{\ithone}[1][i]{\mathop{\vphantom=\hat{1}}\limits^{\scriptscriptstyle{#1}}}
-
-\newcommand{\uml}[1]{\"#1}
-
-\newcommand{\addtoreset}[2]{\@addtoreset{#1}{#2}}
-
-\newcommand{\romannum}[1]{%
-  \m@syu=#1\relax
-  \textrm{(\romannumeral\the\m@syu)}}
-
-\newcommand{\mif}[4]{%Zenkaku
-  \begin{cases}
-    #1&（#2\text{のとき．}）\\
-    #3&（#4\text{のとき．}）
-  \end{cases}%
-}
-
-\newcommand{\reitem}[1]{%
-  \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-  {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-  (#1{\the\m@syu})%
-  }%
-}
-
-%%%%tikz-cd
-
+%% --------------------------------------------------------------------
+%% 可換図式（tikz-cd が必要）
+%% --------------------------------------------------------------------
 \newcommand{\ses}{%
   \ifmmode\else
     \@badmath
@@ -1512,7 +1517,19 @@
 \def\darrow@label[#1]{{}\arrow[d,"#1"]}
 \def\darrow@nolabel{{}\arrow[d]}
 
-%%%%%%
+%% --------------------------------------------------------------------
+%% 文中で使う命令
+%% --------------------------------------------------------------------
+\newcommand{\quo}[1]{``#1''}
+
+\newcommand{\uml}[1]{\"#1}
+
+\newcommand{\romannum}[1]{%
+  \m@syu=#1\relax
+  \textrm{(\romannumeral\the\m@syu)}}
+
+\newcommand{\myRoman}[1]{\@Roman#1}
+\newcommand{\myroman}[1]{\@roman#1}
 
 \newcommand{\symlist}[2]{%
   #1
@@ -1521,6 +1538,90 @@
   \addtolength{\m@syu@length}{-\m@syu@length@}%
   \leaders\hbox{\normalfont$\m@th\mkern\@dotsep mu\hbox{.}\mkern\@dotsep mu$}\hskip\m@syu@length
   #2\par
+}
+
+\newcommand{\addtoreset}[2]{\@addtoreset{#1}{#2}}
+
+%% --------------------------------------------------------------------
+%% 文献の引用
+%% --------------------------------------------------------------------
+%% m@syu@ams@<key> は ua-jecon.bst が .aux に書き出すラベル．
+%% 内部命令は ua-jecon.sty の \acite のものを上書きしないように askw@ で始める．
+\def\askw@cite@#1{[\csname m@syu@ams@\askw@cite@temp\endcsname, #1]}
+\def\askw@cite{[\csname m@syu@ams@\askw@cite@temp\endcsname]}
+
+\let\askw@cite@alt@\askw@cite@
+\let\askw@cite@alt\askw@cite
+
+\newcommand{\citechange}{%
+  \let\orig@cite\cite
+  \def\cite##1{%
+    \if@filesw\immediate\write\@auxout{\string\citation{##1}}\fi
+    \c@m@syu@cite=\z@\relax
+    \c@m@syu@cite@=\z@\relax
+    \let\askw@cite@\askw@cite@alt@
+    \let\askw@cite\askw@cite@alt
+    \@for\member:=##1\do{\advance\c@m@syu@cite\@ne}%
+    \@for\member:=##1\do{%
+      \ifnum\c@m@syu@cite=\@ne\relax
+        \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
+          \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
+        \fi
+      \else
+        \let\askw@cite@\relax
+        \let\askw@cite\relax
+        \advance\c@m@syu@cite@\@ne\relax
+        \ifnum\c@m@syu@cite@<\c@m@syu@cite\relax
+          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
+            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
+          \fi
+          [\csname m@syu@ams@\member\endcsname,
+        \else
+          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
+            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
+          \fi
+          \csname m@syu@ams@\member\endcsname]%
+        \fi
+      \fi}%
+    \xdef\askw@cite@temp{##1}\@ifstar\askw@cite@\askw@cite
+  }
+}
+
+%% --------------------------------------------------------------------
+%% 人名の記録
+%% --------------------------------------------------------------------
+\def\namelabel@push#1#2#3{%
+  \ifnum\m@syu@name=\z@
+    \def\m@syu@named{\relax}%
+    \global\advance\m@syu@name\@ne
+    \@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
+    \@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
+    \@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
+  \else
+    \def\m@syu@namelabelchk{#1}%
+    \global\advance\m@syu@name\@ne
+    \m@syu=\@ne
+    \@whilenum\m@syu<\m@syu@name
+    \do{%
+      \@xp\ifx\csname m@syu@name@\the\m@syu\endcsname\m@syu@namelabelchk
+        \@m@syu@samename
+      \fi
+      \global\advance\m@syu\@ne
+    }%
+    \@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
+    \@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
+    \@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
+  \fi
+}
+
+\def\namelabel@#1#2#3{%
+  \namelabel@push{#1}{#2}{#3}%
+  \footnotetext{#1,#2-#3}%
+}
+
+\def\namelabel@@#1#2#3{%
+    \namelabel@push{#1}{#2}{#3}%
+    \footnote{#1,#2-#3}%
 }
 
 \newcommand{\namelabel}{\@ifstar{\namelabel@}{\namelabel@@}}
@@ -1620,101 +1721,9 @@
   }%
 }
 
-%%---Make environment
-
-%%%\thenumXX={hoge}
-%%%\p@enumXX={\theenumXX}
-%%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
-\newcount\c@sakura
-\newenvironment{sakura}
-  {\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\c@sakura\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-    (\romannumeral\the\c@sakura)}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
-
-\newenvironment{itemizecircle}
-  {\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-    ${\the\m@syu}^{\circ}$)}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
-
-\newenvironment{bracketitemize}
-{\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-      $({\the\m@syu})$}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
-
-\@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
-}{
-  \newenvironment{step}
-  {\begin{enumerate}
-      \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-      {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-        Step~\the\m@syu.}%
-      \setlength{\parindent}{1em}%
-    }{\end{enumerate}}
-}
-%% v2.11 の askw3.sty での環境名
-\let\romanitemize\sakura
-\let\endromanitemize\endsakura
-\let\circleitemize\itemizecircle
-\let\endcircleitemize\enditemizecircle
-\let\numitemize\bracketitemize
-\let\endnumitemize\endbracketitemize
-
-\newenvironment{eqv}[1][0]
-  {\par
-  \c@m@syu@eqv=#1\relax
-  \m@syu@@=\@enumdepth
-  \let\m@syu@eqv@item=\item
-  \noindent\bgroup
-  \ifnum \c@m@syu@eqv=\z@\relax
-    \equiv@label
-  \else
-    \equiv@label@
-  \fi}{\egroup\gdef\equiv@temp{\romannumeral}}
-
-\newcommand\eqvlabelset[1]{%
-  \@xp\let\@xp\equiv@temp\csname equiv@label@#1\endcsname\relax
-  \ifx\equiv@temp\equiv@label@roman
-    \else
-  \ifx\equiv@temp\equiv@label@Roman
-    \else
-  \ifx\equiv@temp\equiv@label@kanzi
-    \else
-  \ifx\equiv@temp\equiv@label@arabic
-    \else
-  \ifx\equiv@temp\equiv@label@Alph
-    \else
-  \ifx\equiv@temp\equiv@label@alph
-    \else
-      \@m@syu@eqvlabel
-  \fi\fi\fi\fi\fi\fi
-}
-
-\newenvironment{defiterm}[2][0em]
-{\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-      (#2\the\m@syu)}\setlength{\leftskip}{#1}}
-{\end{enumerate}}
-
-%%
-%%///End of defining about command which used article
-%%
-%%
-
-%%-----Test
-\newcommand{\stext}{This is a meaningless sample text.}
-\newcommand{\Text}{\stext\stext\stext\stext\stext}
-\newcommand{\ltext}{\Text\Text\Text\Text\Text}
-
+%% --------------------------------------------------------------------
+%% TeX についての文書と試し組みのための命令
+%% --------------------------------------------------------------------
 \def\m@syu@space@char{^^`}
 
 \def\m@syu@string#1{%
@@ -1780,8 +1789,15 @@
   \par
 }
 
+\newcommand{\stext}{This is a meaningless sample text.}
+\newcommand{\Text}{\stext\stext\stext\stext\stext}
+\newcommand{\ltext}{\Text\Text\Text\Text\Text}
+
 \newcommand{\TODO}[1][]{\PackageWarning{askw.sty}{TODO! #1}}
-%%----- Final
+
+%% --------------------------------------------------------------------
+%% 後始末
+%% --------------------------------------------------------------------
 \m@syu@elt
 %</askw>
 %    \end{macrocode}
