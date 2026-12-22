@@ -15,7 +15,7 @@
 
 %%-->
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw}[2026/12/22 v4.0 Personal macro collection]
+\ProvidesPackage{askw}[2026/12/22 v4.1 Personal macro collection]
 
 %% --------------------------------------------------------------------
 %% 準備
@@ -267,11 +267,8 @@
     \g@addto@macro\m@syu@thmtwoelt{%
       \@xp\def\csname the#1\endcsname{\thesection.\arabic{#1}}%
       \@addtoreset{#1}{section}}%
-    \g@addto@macro\m@syu@thmoneelt{%
-      \@xp\def\csname the#1\endcsname{\arabic{#1}}%
-      \@addtoreset{#1}{section}}%
     \newenvironment{#1}[1][]{%
-      \addtocounter{#1}{1}%
+      \stepcounter{#1}%
       \protected@edef\@currentlabel{#3\csname the#1\endcsname}%
       \m@syu@thmbox@begin
         {#3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}}%
@@ -284,7 +281,7 @@
     \@ifundefined{c@#2}{\@nocounterr{#2}%
     }{%
     \newenvironment{#1}[1][]{%
-      \addtocounter{#2}{1}%
+      \stepcounter{#2}%
       \protected@edef\@currentlabel{#3\csname the#2\endcsname}%
       \m@syu@thmbox@begin
         {#3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}}%
@@ -315,9 +312,6 @@
     \@addtoreset{#1}{section}}%
   \g@addto@macro\m@syu@thmtwoelt{%
     \@xp\def\csname the#1\endcsname{\thesection.\arabic{#1}}%
-    \@addtoreset{#1}{section}}%
-  \g@addto@macro\m@syu@thmoneelt{%
-    \@xp\def\csname the#1\endcsname{\arabic{#1}}%
     \@addtoreset{#1}{section}}%
   \toks@{#2}%
   \@xp\xdef\csname#1\endcsname{%
@@ -642,35 +636,45 @@
 %%%\thenumXX={hoge}
 %%%\p@enumXX={\theenumXX}
 %%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
-%% enumerate を始め，いまの階層の番号の形を決める．\ref の出力も同じ形になる．
-%% #1: 番号の形（##1 がカウンタ），#2: 見出しだけに付ける句点
+%% enumerate を始め，いまの階層の番号の形を次のように決める．（See Source2e）
+%%   \theenumXX  ：番号だけ．\ref の出力になる
+%%   \labelenumXX：見出し．\theenumXX に括弧などを付ける
+%%   \p@enumXX   ：入れ子のとき \ref の前に付く，外側の番号（「i.」など）
+%% #1: 番号の形（##1 はカウンタ名），#2: 見出しの形（##1 は \theenumXX）
 \def\m@syu@enum@begin#1#2{%
   \begin{enumerate}%
-  \def\m@syu@enum@form##1{#1}%
-  \edef\m@syu@enum@ctr{enum\romannumeral\the\@enumdepth}%
+  \def\m@syu@enum@the##1{#1}%
+  \def\m@syu@enum@label##1{#2}%
+  \edef\m@syu@enum@ctr{enum\romannumeral\@enumdepth}%
   \@xp\edef\csname the\m@syu@enum@ctr\endcsname{%
-    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@form\csname c@\m@syu@enum@ctr\endcsname}}%
+    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@the\@xp{\m@syu@enum@ctr}}}%
   \@xp\edef\csname label\m@syu@enum@ctr\endcsname{%
-    \@xp\@nx\csname the\m@syu@enum@ctr\endcsname#2}%
+    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@label\csname the\m@syu@enum@ctr\endcsname}}%
+  \ifnum\@enumdepth>\@ne
+    \edef\m@syu@enum@parent{enum\romannumeral\numexpr\@enumdepth-\@ne\relax}%
+    \@xp\edef\csname p@\m@syu@enum@ctr\endcsname{%
+      \@xp\@nx\csname p@\m@syu@enum@parent\endcsname
+      \@xp\@nx\csname the\m@syu@enum@parent\endcsname.}%
+  \fi
 }
 
 \newenvironment{sakura}
-  {\m@syu@enum@begin{(\romannumeral##1)}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{\roman{##1}}{(##1)}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \newenvironment{bracketitemize}
-  {\m@syu@enum@begin{$({\number##1})$}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{\arabic{##1}}{$({##1})$}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
 }{
   \newenvironment{step}
-    {\m@syu@enum@begin{Step~\number##1}{.}\setlength{\parindent}{1em}}
+    {\m@syu@enum@begin{\arabic{##1}}{Step~##1.}\setlength{\parindent}{1em}}
     {\end{enumerate}}
 }
 
 \newenvironment{defiterm}[2][0em]
-  {\m@syu@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
+  {\m@syu@enum@begin{#2\arabic{##1}}{(##1)}\setlength{\leftskip}{#1}}
   {\end{enumerate}}
 
 %% --------------------------------------------------------------------
@@ -685,20 +689,27 @@
 
 \def\equiv@temp{\romannumeral}
 
+%% 本文で使う命令に書き換えられないように，専用の変数を使い，値は環境の中だけで変える．
+\newcount\m@syu@eqv@num  % いまの条件の番号
+\newcount\m@syu@eqv@next % 矢印の先の番号
+\newcount\m@syu@eqv@depth% eqv を始めたときの enumerate の深さ（eqv の外では -1）
+\m@syu@eqv@depth=\m@ne
+
 \def\equiv@label{%
-  \m@syu=\@ne\relax
+  \m@syu@eqv@num=\@ne\relax
   \def\item{%
-    \ifnum\m@syu@@=\@enumdepth
-      \ifnum \m@syu>\@ne\relax
+    \ifnum\m@syu@eqv@depth=\@enumdepth
+      \ifnum \m@syu@eqv@num>\@ne\relax
         \par\noindent
       \fi
       \bgroup\interlinepenalty\@M
-      \ifnum \m@syu=\@ne\relax
+      \ifnum \m@syu@eqv@num=\@ne\relax
         \mbox{($\Longrightarrow$)}%
       \else
         \mbox{($\Longleftarrow$)}%
       \fi
-      \global\advance\m@syu\@ne\relax\\\quad\egroup
+      \\\quad\egroup
+      \advance\m@syu@eqv@num\@ne
     \else
       \m@syu@eqv@item
     \fi
@@ -712,33 +723,34 @@
 }
 
 \def\equiv@label@{%
-  \m@syu=\@ne\relax
+  \m@syu@eqv@num=\@ne\relax
   \renewcommand{\item}[1][0]{%
-    \ifnum \@enumdepth=\m@syu@@\relax
-      \ifnum \m@syu>\@ne\relax
+    \ifnum \@enumdepth=\m@syu@eqv@depth\relax
+      \ifnum \m@syu@eqv@num>\@ne\relax
         \par\noindent
       \fi
       \m@syu@eqv@parametorcheck{##1}\relax
       \ifx\m@syu@eqv@secondparam\empty
         \ifnum \m@syu@eqv@firstparam=\z@\relax
-          \m@syu@=\m@syu\relax
-          \global\advance\m@syu@\@ne\relax
+          \m@syu@eqv@next=\m@syu@eqv@num\relax
+          \advance\m@syu@eqv@next\@ne\relax
         \else
-          \m@syu=\m@syu@eqv@firstparam\relax
-          \m@syu@=\m@syu\relax
-          \global\advance\m@syu@\@ne\relax
+          \m@syu@eqv@num=\m@syu@eqv@firstparam\relax
+          \m@syu@eqv@next=\m@syu@eqv@num\relax
+          \advance\m@syu@eqv@next\@ne\relax
         \fi
       \else
-        \m@syu=\m@syu@eqv@firstparam\relax
-        \m@syu@=\m@syu@eqv@secondparam\relax
+        \m@syu@eqv@num=\m@syu@eqv@firstparam\relax
+        \m@syu@eqv@next=\m@syu@eqv@secondparam\relax
       \fi
       \bgroup\interlinepenalty\@M
-      \ifnum \m@syu=\c@m@syu@eqv\relax
-        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\@ne)}%
+      \ifnum \m@syu@eqv@num=\c@m@syu@eqv\relax
+        \mbox{(\m@syu@eqv@style\the\m@syu@eqv@num)~$\Longrightarrow$~(\m@syu@eqv@style\the\@ne)}%
       \else
-        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\m@syu@)}%
+        \mbox{(\m@syu@eqv@style\the\m@syu@eqv@num)~$\Longrightarrow$~(\m@syu@eqv@style\the\m@syu@eqv@next)}%
       \fi
-      \global\advance\m@syu\@ne\relax\\\quad\egroup
+      \\\quad\egroup
+      \advance\m@syu@eqv@num\@ne
     \else
       \m@syu@eqv@item
     \fi
@@ -748,8 +760,12 @@
 \newenvironment{eqv}[1][0]
   {\par
   \c@m@syu@eqv=#1\relax
-  \m@syu@@=\@enumdepth
-  \let\m@syu@eqv@item=\item
+  %% 入れ子の eqv では，外側の \item（eqv 用）ではなく本来の \item を保つ
+  \ifnum\m@syu@eqv@depth<\z@
+    \let\m@syu@eqv@item=\item
+  \fi
+  \m@syu@eqv@depth=\@enumdepth
+  \let\m@syu@eqv@style\equiv@temp
   \noindent\bgroup
   \ifnum \c@m@syu@eqv=\z@\relax
     \equiv@label
@@ -893,8 +909,7 @@
 \newcommand{\uml}[1]{\"#1}
 
 \newcommand{\romannum}[1]{%
-  \m@syu=#1\relax
-  \textrm{(\romannumeral\the\m@syu)}}
+  \textrm{(\romannumeral\number#1\relax)}}
 
 \newcommand{\myRoman}[1]{\@Roman#1}
 \newcommand{\myroman}[1]{\@roman#1}

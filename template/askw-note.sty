@@ -85,7 +85,7 @@
 \newcounter{quote}
 \@addtoreset{quote}{part}
 \newenvironment{thm-quote}[1][]{%
-  \addtocounter{defi}{1}%
+  \stepcounter{defi}%
   \m@syu@href
   \ifnum\c@quote<\z@
   \addtocounter{quote}{2}%

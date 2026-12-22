@@ -26,6 +26,9 @@ tlarray パッケージへの依存関係を解消. 人名索引機能 (\namelab
 
 #### v4.0, 2026/12/22
 使っていない機能を削除した．定理の枠を tcolorbox でも組めるようにした．一覧は説明書の「Update History」を参照．
+#### v4.1, 2026/12/22
+`sakura` などの項目を `\ref` で参照すると，括弧などを除いた番号だけを出力するように変更．
+`eqv` の条件の番号，`\makethm` に従属するカウンタ，`thmnumber=1` の通し番号の不具合を修正．
 ### 前提環境
 
 * TeX エンジン： pTeX/upTeX
@@ -54,6 +57,7 @@ tlarray パッケージへの依存関係を解消. 人名索引機能 (\namelab
 | `template/askw-note.sty` | ノートの体裁のひな形．`askw.sty` と `askw-math.sty` を読み込む |
 | `template/askw-math.sty` | 数学記号の短い名前（`\spec`，`\ideal`，`\Z` など）のひな形．単独でも使える |
 | `test/askw-test.tex` | 動作確認用の文書 |
+| `test/askw-test-thmnumber.tex` | 定理番号の既定の設定（`thmnumber=1`）の動作確認用の文書 |
 
 ### インストール
 

@@ -1,0 +1,26 @@
+% thmnumber=1（既定）の番号の確認．askw-test.tex と同じように組版し，
+% 最後に「askw-test-thmnumber: 0 failure(s)」と表示されれば合格である．
+\documentclass[uplatex,dvi=dvipdfmx,ja=standard]{bxjsarticle}
+\usepackage{askw}
+\makethm{defi}{定義}
+\makethm{thm}[defi]{定理}
+\newtheorem{ex}{例}
+\newtheorem{sub}{例}[section]
+\makeatletter
+\newcount\failures
+\newcommand\assert[2]{\ifnum\pdfstrcmp{#1}{#2}=\z@\else
+  \global\advance\failures\@ne \typeout{NG: [#1] <> [#2]}\fi}
+\makeatother
+\begin{document}
+\section{一つめ}
+\begin{defi} \assert{\thedefi}{1}本文． \end{defi}
+\begin{ex} \assert{\theex}{1}本文． \end{ex}
+\begin{sub} \assert{\thesub}{1.1}本文． \end{sub}
+\section{二つめ}
+% 節が変わっても通し番号になる
+\begin{thm} \assert{\thedefi}{2}本文． \end{thm}
+\begin{ex} \assert{\theex}{2}本文． \end{ex}
+% 親を指定した環境は，節ごとに番号を戻す
+\begin{sub} \assert{\thesub}{2.1}本文． \end{sub}
+\typeout{askw-test-thmnumber: \the\failures\space failure(s)}
+\end{document}

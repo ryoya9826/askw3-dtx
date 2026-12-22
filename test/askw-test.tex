@@ -35,11 +35,29 @@
 
 \section{箇条書き}
 \begin{sakura} \item 一つめ \item\label{item:sakura} 二つめ \end{sakura}
+\begin{sakura} \item 外側
+  \begin{sakura} \item 内側 \item\label{item:inner} 内側
+    \begin{bracketitemize} \item\label{item:deep} さらに内側 \end{bracketitemize}
+  \end{sakura}
+\end{sakura}
 \begin{bracketitemize} \item\label{item:bracket} 一つめ \end{bracketitemize}
 \begin{step} \item\label{item:step} 一つめ \end{step}
 \begin{defiterm}{T} \item\label{item:defi} 一つめ \end{defiterm}
 \begin{eqv} \item 必要． \item 十分． \end{eqv}
 \begin{eqv}[3] \item 一． \item 二． \item 三． \end{eqv}
+% eqv の本文で別の命令や環境を使っても，条件の番号がずれない
+\makeatletter
+\newcommand\eqvnum[1]{\assert{\the\m@syu@eqv@num}{#1}}% 次の条件の番号
+\begin{eqv}[3]
+  \item \eqvnum{2}\romannum{7}\eqvnum{2}
+  \item \begin{step} \item 一 \begin{eqv}[2] \item 一 \item \begin{sakura} \item 二 \end{sakura}\eqvnum{3} \end{eqv} \end{step}\eqvnum{3}
+    \begin{eqv}[2] \item 一 \item 二 \end{eqv}\eqvnum{3}
+  \item \namelabel{人名}{1900}{1950}\eqvnum{4}
+\end{eqv}
+% \makethm の環境に従属するカウンタは，環境が進むと 0 に戻る
+\newcounter{child}\@addtoreset{child}{defi}\stepcounter{child}
+\begin{defi} \assert{\the\c@child}{0}本文． \end{defi}
+\makeatother
 % v2.11 までは \eqvlabelset がエラーになった
 \eqvlabelset{roman}\begin{eqv}[2] \item 一． \item 二． \end{eqv}
 \eqvlabelset{Alph}\begin{eqv}[2] \item 一． \item 二． \end{eqv}
@@ -65,10 +83,11 @@ $\mkset{a}{b}$，$\nitem{x}$，$\nitem<0>[r]{x}$，
 
 \section{$a\cdot b\cdots$ 節の題と相互参照}
 \newcommand\sameText[2]{\setbox0\hbox{#1}\setbox2\hbox{#2}\assert{\the\wd0}{\the\wd2}}
-% 項目の \ref は見出しと同じ形になる（2回目の組版から確かめる）
+% 項目の \ref は番号だけになる（2回目の組版から確かめる）
 \makeatletter\@ifundefined{r@item:sakura}{}{%
-  \sameText{\ref{item:sakura}}{(ii)}\sameText{\ref{item:step}}{Step~1}%
-  \sameText{\ref{item:bracket}}{$(1)$}\sameText{\ref{item:defi}}{(T1)}%
+  \sameText{\ref{item:sakura}}{ii}\sameText{\ref{item:step}}{1}%
+  \sameText{\ref{item:bracket}}{1}\sameText{\ref{item:defi}}{T1}%
+  \sameText{\ref{item:inner}}{i.ii}\sameText{\ref{item:deep}}{i.ii.1}%
   \sameText{\ref{defi:a}}{定義0.1.1}}\makeatother
 
 \typeout{askw-test: \the\failures\space failure(s)}
