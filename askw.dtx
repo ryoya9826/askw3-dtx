@@ -1,7 +1,7 @@
 % 
 % ^^A askw.dtx
 %
-% \CheckSum{2802}
+% \CheckSum{2220}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -10,8 +10,9 @@
 % \changes{v2.1}{2021/03/10}{Add namelabelOP}
 % \changes{v2.11}{2021/05/14}{Bug fix}
 % \changes{v3.0}{2026/12/22}{Merge askw.sty and askw3.sty. Add templates}
+% \changes{v4.0}{2026/12/22}{Remove unused macros}
 %
-% \title{askw package~v3.0}
+% \title{askw package~v4.0}
 % \author{Ryoya ANDO \thanks{twitter:@Reincarnatorsan, \protect\url{https://ryoya9826.github.io/}}}
 % \date{2026/12/22}
 % \maketitle
@@ -75,6 +76,26 @@
 %	\item \cs{spanned}\marg{a}\marg{b}と書けるようにします．従来の\cs{spanned}\oarg{b}\marg{a}も使えます．
 %\end{itemize}
 %あわせて，\cs{eqvlabelset}がエラーになる不具合と，版の情報が出力されない不具合を修正．
+%\subsubsection*{v4.0, 2026/12/22}
+%使っていない機能を削除．
+%\begin{itemize}
+%	\item 箇条書き：itemizecircle, romanitemize, circleitemize, numitemize環境と\cs{reitem}．romanitemizeの代わりにsakura，numitemizeの代わりにbracketitemizeを使ってください．
+%	\item 数式：\cs{nplace}, \cs{ntimes}, \cs{ithone}, \cs{mif}．
+%	\item askwoption：zerostart, barrenew, subsectionmark．
+%	\item パッケージオプション：links, tate（mathpart環境を含む）．hyperrefとpxjahyperは，文書の側で読み込んでください．
+%	\item \cs{setenumdepth}．階層を増やすにはenumitemパッケージなどを使ってください．
+%	\item \cs{citechange}．
+%\end{itemize}
+%\textsf{askw3.sty}から読み込んだ場合も，これらは使えません．
+%
+%動作の変更は次の点です．
+%\begin{itemize}
+%	\item 定理環境の枠をtcolorboxで組めるように，askwoptionにthmframeを追加．
+%	\item sakura, bracketitemize, step, defiterm環境の項目を\cs{ref}で参照すると，見出しと同じ形（(ii)など）で出力するように変更．
+%	\item \cs{cdot}と\cs{cdots}を節の題やtikzcd環境のセルの先頭に書いたとき，数式の外の記号として組まれていたのを修正．
+%	\item sectionmarkは，\LaTeX 本体の\cs{@sect}を写して書き換えるのをやめ，元の\cs{@sect}を呼ぶように変更．
+%	\item \cs{setmytitle}を2回使ったときの警告を廃止．
+%\end{itemize}
 %\subsection{Files}
 %本体の\textsf{askw.sty}と，文書ごとに書き換えるひな形に分かれています．本体は\texttt{askw.dtx}から生成するので，直接は書き換えないでください．カスタマイズしたいときは，ひな形を文書と同じフォルダに写して編集します．
 %\begin{itemize}
@@ -84,21 +105,11 @@
 %	\item \texttt{template/askw-note.sty}：ノートの体裁のひな形．本体と\textsf{askw-math.sty}を読み込みます．
 %\end{itemize}
 %\subsection{Introduction}
-% このパッケージは拡張された定理環境を提供し，またいくつかの簡単なマクロを提供するものです．本パッケージは内部で xkeyval, amsmath, amssymb, amsthm, ascmac, bxghost, iftex, etoolbox パッケージを読み込みます． v1.1ではtlarrayパッケージを要求していましたが， tlarrayパッケージの作者がDEPRECATEDにしたのに伴い本パッケージでも使用を取りやめましたので入手する必要はありません，また後述するオプション\quo{links}を有効にした場合，hyperrefパッケージ，場合によりpxjahyperパッケージを読み込みます（本オプションは廃止予定です）．
+% このパッケージは拡張された定理環境を提供し，またいくつかの簡単なマクロを提供するものです．本パッケージは内部で xkeyval, amsmath, amssymb, amsthm, ascmac, bxghost, iftex, etoolbox パッケージを読み込みます． v1.1ではtlarrayパッケージを要求していましたが， tlarrayパッケージの作者がDEPRECATEDにしたのに伴い本パッケージでも使用を取りやめましたので入手する必要はありません．
 %
 % 他のパッケージを読み込む際の順序として，hyperrefパッケージはaskw.styより先に読み込んでください．またnewtxmathパッケージ等の数式フォントに手を加えるパッケージを読み込む場合は本パッケージの後に読み込んでください．
 %
 %本パッケージはドキュメントクラスが(bx)jsarticleであるドキュメントでの使用を想定しています. bxjsarticle.clsを用いている場合は\spverb|dvi=dvipdfmx, ja=standard, japaram={units}|をオプション引数に設定して使用していると想定して設計しています（もちろんLua\TeX などのdviウェアを設定する必要のないエンジンで|dvi=dvipdfmx|指定を行う必要はありません）.
-%
-%\subsection{Package option}
-%
-% パッケージオプションを説明します．
-%\subsubsection{links}
-%
-%\textbf{本オプションは廃止予定です！本パッケージを読む込む前にhyperrefパッケージ，pxjahyperパッケージを自身で読み込ませることを推奨します．}パッケージオプション\quo{links}を指定すると，もしhyperrefパッケージが読み込まれているならば，本パッケージが提供する枠付き定理環境についてのhyperlinkを提供します．もしhyperrefパッケージを読み込んでいない場合はhydelinks,hyperfiguresオプションでhyperrefパッケージを読み込み，同様の処理を行います．またp-\TeX 系列が実行されている場合はpxjahyperを読み込みます（plautopatch パッケージとは衝突しないはずです）．
-%
-%\subsubsection{tate}
-%縦組の文書の中で，横組の枠を作るmathpart環境を定義します．p-\TeX 系ではplextパッケージを読み込みます．
 %
 %\subsection{Surrounded theorem environment}
 %\macro{makethm}
@@ -144,10 +155,8 @@
 %	吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。何でも薄暗いじめじめした所でニャーニャー泣いていた事だけは記憶している。
 %\end{proof}
 %	\end{multicols}
-%\subsubsection{zerostart}
-%その名の通りカウンタを0から始めるようにします．ここではsection, figure, table, footnoteと\cs{makethm},\cs{newtheorem}が対象です．またカウンタの親子関係について，親カウンタがインクリメントされるとき子カウンタがリセットされる場合，子カウンタを0から開始されるように設定します．
-%
-%注意として，\cs{part}はデフォルトではローマ数字を使用するため0から開始するように設定してしまうと不具合が起こりますから，既定では設定から外しています．そのためもしpartカウンタの表示形式を変更したうえで，0から始めたいのであればプリアンブルで\cs{setcounter}|{part}{-1}|とするとよいでしょう（もちろん，ここで提供していないカウンタも同様の操作で0から始まるように設定することはこのオプションを使わずとも可能です）．
+%\subsubsection{thmframe}
+%\cs{makethm}で作る環境の枠の組み方を選びます．\cs{askwoption}|{thmframe=itembox}|が既定で，ascmacパッケージのitembox環境を使います．\cs{askwoption}|{thmframe=tcolorbox}|とするとtcolorboxパッケージを使い，長い定理の枠が頁をまたげるようになります．
 %\subsubsection{sectionmark}
 %節番号（\cs{section}，\cs{subsection}など）における表示を変更し，例えば\S 1.3のように通し番号の前に\quo{\S}を追加します．
 %
@@ -158,8 +167,6 @@
 %\subsection{Some macros}
 %\subsubsection{Macro to use in preamble}
 
-%\macro{setnumdepth}enumerate環境はネスト（入れ子に）することが可能ですが，パッケージ等で拡張していない状態では５階層以降の深さにするとエラーを出します．そこで\cs{setnumdepth}\marg{num}とすると\meta{num}階層までのネストが可能になります（このマクロは試作品であまりデバッグができていません）．
-%
 %\macro{addtoreset}単純に\LaTeX のマクロである\cs{@addtoreset}を\cs{makeatletter}下以外でも使えるようにしたものが\cs{addtoreset}です．\cs{addtoreset}\marg{counter1}\marg{counter2}のように使用し，\meta{counter1}は\meta{counter2}がインクリメントするごと（正確には\cs{stepcounter}によってインクリメントされたとき）にリセットされるようになります．
 %\subsubsection{Macro for Document}
 %\macro{part}本パッケージでは\cs{part}をjsarticle.clsに定義されているものをベースにすこし変更を加えています．単に\cs{part}\marg{part title}とするときには以前と同様の動作をしますが，省略可能引数について仕様の変更を与えています．従来の\cs{part}\oarg{toc title}\marg{part title}と同等の機能は\cs{part}\oarg{toc title}\texttt{[]}\marg{part title}とすることで得られます．単に\cs{part}\oarg{english title}\marg{part title}とすると次のようになります．
@@ -245,9 +252,7 @@
 %
 %\macro{spanned}\cs{spanned}命令は，生成される加群などを記述します．\cs{spanned}\marg{arg1}で$\spanned{x}$のように，\cs{spanned}\marg{arg1}\marg{arg2}で$\spanned{x}{x\in S}$のように出力します．2つめの引数は，間に空白を入れずに書いてください．以前使っていたoverloadパッケージの終端記号\cs{delimend}は，付いていてもかまいません．
 %
-%\macro{citechange}\cs{citechange}をプリアンブルに書くと，\cs{cite}がua-jecon.bstの作る短いラベルを出力するようになります．補足は\cs{cite}\marg{key}|*|\marg{note}のように書きます．
-%
-%\macro{nitem}\macro{ntimes}\macro{nplace}\cs{nitem}命令は\cs{nitem}\oarg{alph}\marg{arg}のようにして繰り返しを記述します．\meta{alph}を省略すると，"n"であると解釈されます．すなわち|\nitem{\alpha}|では$\nitem{\alpha}$となり，|\nitem[k]{\alpha}|では$\nitem[k]{\alpha}$と出力します．また１から始めるのではなく任意の値から始めたい場合，例えば$\nitem<r>[r+n]{\alpha}$を出力するには\cs{nitem} |<r>[r+n]{\alpha}|のようにします．これの類似として次のコマンド\cs{ntimes}, \cs{nplace}が用意されています．\cs{ntimes}の書式は\cs{ntimes}\marg{num}\marg{arg}で，\meta{num}には2以上の整数を，\meta{arg}には繰り返したいものを記述します．このコマンドは区切りなしに\meta{num}回の\meta{arg}を出力します．例えば|\ntimes{5}{\alpha}|で$\ntimes{5}{\alpha}$となります．また\cs{nplace}命令は\cs{nitem}においてアルファベットでなく数字を指定するもので，区切り付きで出力します．書式は\cs{nplace}\marg{num}{\marg{arg}で\meta{num}は省略できません．
+%\macro{nitem}\cs{nitem}命令は\cs{nitem}\oarg{alph}\marg{arg}のようにして繰り返しを記述します．\meta{alph}を省略すると，"n"であると解釈されます．すなわち|\nitem{\alpha}|では$\nitem{\alpha}$となり，|\nitem[k]{\alpha}|では$\nitem[k]{\alpha}$と出力します．また１から始めるのではなく任意の値から始めたい場合，例えば$\nitem<r>[r+n]{\alpha}$を出力するには\cs{nitem} |<r>[r+n]{\alpha}|のようにします．
 %
 %\macro{nxcell}\macro{ses}\textbf{これらのマクロはTi\textit{k}Z--cdパッケージを前提にします．} 可換図式を書く際に記述を簡単にするコマンドをいくつか用意しています．\cs{nxcell}は\cs{nxcell}\oarg{label}のように使い， Ti\textit{k}Z--cdでの\cs{arrow}[r]\&と等価です．省略可能引数\oarg{label}を指定した場合には\cs{arrow}[r,"label"]\&として働きます．ただし次のセルを何も指定しなくてもエラーを出さないように|{}|を次のセルに配置します．例えば次の例を見て下さい．
 %
@@ -333,26 +338,18 @@
 %\subsubsection{Environment}
 %本パッケージではいくつかの環境が新しく定義されています．それを紹介しましょう．
 %
-%まずは箇条書きを与える環境で，romanitemize, circleitemize, numitemize, step環境です．はじめの3つは，それぞれsakura, itemizecircle, bracketitemizeという名前でも使えます．使用方法はenumerate環境と同じく\cs{item}を用いて箇条書きにします．そちらの使用方法を参考にしてください．使用例は次のようになります．
-% 
-%  romanitemize環境；
-% \begin{romanitemize}
+%まずは箇条書きを与える環境で，sakura, bracketitemize, step環境です．使用方法はenumerate環境と同じく\cs{item}を用いて箇条書きにします．使用例は次のようになります．
+%
+%  sakura環境；
+% \begin{sakura}
 % \item This is a meaningless sample text.
 % \item This is a meaningless sample text.
+% \end{sakura}
+%  bracketitemize環境；
+% \begin{bracketitemize}
 % \item This is a meaningless sample text.
-% \end{romanitemize}
-%  circleitemize環境；
-% \begin{circleitemize}
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \end{circleitemize}
-%  numitemize環境；
-% \begin{numitemize}
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \end{numitemize}
+% \item This is a meaningless sample text.
+% \end{bracketitemize}
 %  step環境；
 % \begin{step}
 	% \item This is a meaningless sample text.
@@ -431,7 +428,7 @@
 %    \begin{macrocode}
 %<*askw>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw}[2026/12/22 v3.0 Personal macro collection]
+\ProvidesPackage{askw}[2026/12/22 v4.0 Personal macro collection]
 
 %% --------------------------------------------------------------------
 %% 準備
@@ -443,29 +440,21 @@
 \RequirePackage{iftex}
 \RequirePackage{etoolbox}
 
-\def\m@syu@elt{\relax}
 \def\m@syu@thmelt{\relax}
 \def\m@syu@thmtwoelt{\relax}
 \def\m@syu@thmoneelt{\relax}
-\def\m@syu@zero@elt{\relax}
-
-\def\m@syu@delete@define#1{\g@addto@macro\m@syu@elt{\let#1=\relax}}
 
 %% --------------------------------------------------------------------
 %% エラー・警告・情報の文面
 %% --------------------------------------------------------------------
-\def\@m@syu@toosmall{\PackageError{askw.sty}{The setenum argument must be 5 or more}\@ehd}
 \def\@m@syu@samename{\PackageError{askw.sty}{This person is already registered}\@ehd}
 \def\@m@syu@eqvlabel{\PackageError{askw.sty}{Use the specified argument}\@ehd}
 \def\@m@syu@nopluatexerr{\PackageError{askw.sty}{This command in only available in LuaTeX, p-TeX}\@ehd}
-\def\@m@syu@tateerr{\PackageError{askw.sty}{tate option is only available for p-TeX}\@ehd}
 \def\@m@syu@duplicateerr{\PackageError{askw.sty}{This command can be used only once}\@ehd}
 
 \def\m@syu@oldcommand#1{\PackageWarning{askw.sty}{Use of \protect#1\space is not recommended.}}
 \def\@m@syu@notnamed{\PackageWarning{askw.sty}{Person date is not registerd.}}
-\def\@m@syu@alreadytitlesetted{\PackageWarning{askw.sty}{Title data are already setted, but I updated them.}}
 \def\m@syu@fontselected#1{\PackageInfo{askw.sty}{Font ``\protect#1\space " is loaded.}}
-\def\m@syu@packageloaded#1{\PackageInfo{askw.sty}{Package ``\protect#1\space " is loaded.}}
 
 %% --------------------------------------------------------------------
 %% 共通の変数
@@ -477,8 +466,6 @@
 \newcount\m@syu@name
 \newcount\m@syu@sort@length
 \newcount\c@m@syu@eqv
-\newcount\c@m@syu@cite
-\newcount\c@m@syu@cite@
 
 \newlength\m@syu@length
 \newlength\m@syu@length@
@@ -508,26 +495,6 @@
 %% --------------------------------------------------------------------
 %% オプション：宣言
 %% --------------------------------------------------------------------
-\def\addoption#1{
-  \@xp\newif\csname if@#1\endcsname
-  \csname @#1false\endcsname
-  \DeclareOption{#1}{\csname @#1true\endcsname}
-}
-
-\m@syu@delete@define{\addoption}
-
-\long\def\optiondef#1{
-  \csname if@#1\endcsname
-    \@xp\@firstoftwo
-  \else
-    \@xp\@secondoftwo
-  \fi
-}
-\m@syu@delete@define{\optiondef}
-
-\addoption{tate}
-\addoption{links}
-
 \def\m@syu@addoption#1{%boolean switch
   \@xp\newif\csname if@#1\endcsname
   \csname @#1false\endcsname
@@ -537,9 +504,6 @@
 }
 
 \m@syu@addoption{thmlinebreak}
-\m@syu@addoption{barrenew}
-\m@syu@addoption{subsectionmark}
-\m@syu@addoption{zerostart}
 \m@syu@addoption{dottedtoc}
 \m@syu@addoption{sectionmark}
 
@@ -571,71 +535,14 @@
   \fi\fi\fi
 }
 
-%%---Enable option
-\ProcessOptions
-
 %% --------------------------------------------------------------------
 %% オプション：動作
 %% --------------------------------------------------------------------
-%% links は廃止予定（互換のために残している）
-\optiondef{links}{%
-  \@ifpackageloaded{hyperref}{}{%
-    \RequirePackage[hidelinks,hyperfigures]{hyperref}%
-    \m@syu@packageloaded{hyperref}%
-  }%
-  \ifptex
-    \RequirePackage{pxjahyper}% p-TeX以外では読み込まない
-    \m@syu@packageloaded{pxjahyper}%
-  \fi
-}{}
-
-\AtEndPreamble{\if@barrenew\let\bar\overline\fi}
-
 \AtEndPreamble{
 \@ifpackageloaded{hyperref}{
   \def\m@syu@href{\refstepcounter{Item}\global\protected@edef\@currentHref{Item.\arabic{Item}}}
 }{\def\m@syu@href{\relax}}
 }
-
-\optiondef{tate}{%
-  \ifptex
-    \RequirePackage{plext}
-    \m@syu@packageloaded{plext}
-    \newenvironment{mathpart}{%
-      \begin{screen}%
-        \begin{minipage}<z>{.9\textwidth}\parindent=1zw
-    }{%
-        \end{minipage}%
-      \end{screen}%
-      \hspace*{2zh}%
-    }
-  \else
-    %\@m@syu@tateerr
-    \newenvironment{mathpart}{%
-      \begin{screen}%
-        \begin{minipage}<z>{.9\textwidth}\parindent=1em
-        }{%
-        \end{minipage}%
-      \end{screen}%
-      \hspace*{2ex}%
-    }
-  \fi
-  \AtEndPreamble{%
-    \def\m@syu@mytitle#1{%
-      \ifm@syu@setmytitle
-      \else\setkeys[m@syu]{setmytitle}{}%
-      \fi
-      \begin{titlepage}
-        \vspace*{10mm}
-        \noindent{\fontsize{30pt}{48pt}\bfseries #1}
-        \vfill
-        \begin{flushright}
-          {\bfseries\huge \m@syu@author\quad\m@syu@date}
-        \end{flushright}
-      \end{titlepage}
-    }
-  }
-}{}
 
 \AtEndPreamble{
   %%%thmnumber
@@ -650,66 +557,14 @@
       \def\theequation{\arabic{equation}}
       \m@syu@thmoneelt
   \fi\fi
-  %%%zerostart
-  \if@zerostart
-    \c@figure=\m@ne
-    \c@table=\m@ne
-    \c@footnote=\m@ne
-    \c@section=\m@ne
-    \@ifundefined{c@chapter}{}{\c@chapter=\m@ne}
-    \@ifundefined{c@part}{}{\c@part=\m@ne}
-    \def\@stpelt#1{\global \csname c@#1\endcsname -2\stepcounter {#1}}
-    \m@syu@zero@elt
-  \fi
   %%%sectionmark
   \if@sectionmark
+    \let\askw@orig@sect\@sect
     \def\@sect#1#2#3#4#5#6[#7]#8{%
-      \if@subsectionmark
-        \@xp\let\@xp\m@syu@tempa\csname the#1\endcsname
-        \@xp\def\csname the#1\endcsname{\S~\m@syu@tempa}%
-      \else
-        \let\m@syu@tempa\thesection
-        \def\thesection{\S~\m@syu@tempa}%
-      \fi
-      \ifnum #2>\c@secnumdepth
-        \let\@svsec\@empty
-      \else
-        \refstepcounter{#1}%
-        \protected@edef\@svsec{\@seccntformat{#1}\relax}%
-      \fi
-      \@tempskipa #5\relax
-      \ifdim \@tempskipa<\z@
-        \def\@svsechd{%
-        #6{\hskip #3\relax
-          \@svsec #8}%
-        \csname #1mark\endcsname{#7}%
-        \addcontentsline{toc}{#1}{%
-        \ifnum #2>\c@secnumdepth \else
-          \protect\numberline{\csname the#1\endcsname}%
-        \fi
-        #7}}%目次にフルネームを載せるなら #8
-      \else
-        \begingroup
-          \interlinepenalty\@M
-          #6{%
-          \@hangfrom{\hskip #3\relax\@svsec}%
-          #8\@@par}%
-        \endgroup
-        \csname #1mark\endcsname{#7}%
-        \addcontentsline{toc}{#1}{%
-          \ifnum #2>\c@secnumdepth \else
-            \protect\numberline{\csname the#1\endcsname}%
-          \fi
-        #7}% 目次にフルネームを載せるならここは #8
-      \fi
-      \if@subsectionmark
-        \@xp\let\csname the#1\endcsname\m@syu@tempa
-        \let\m@syu@tempa\relax
-      \else
-        \let\thesection\m@syu@tempa
-        \let\m@syu@tempa\relax
-      \fi
-      \@xsect{#5}%
+      \let\askw@orig@thesection\thesection
+      \def\thesection{\S~\askw@orig@thesection}%
+      \askw@orig@sect{#1}{#2}{#3}{#4}{#5}{#6}[{#7}]{#8}%
+      \let\thesection\askw@orig@thesection
     }
   \fi
   %%%dottedtoc
@@ -757,6 +612,45 @@
 %% --------------------------------------------------------------------
 %% 定理環境
 %% --------------------------------------------------------------------
+%% 枠の組み方．\askwoption{thmframe=itembox}（既定）か thmframe=tcolorbox で選ぶ．
+%%   \askw@thmbox@begin{見出し}{本文の前に実行する命令} ... \askw@thmbox@end
+\def\askw@thmframe{itembox}
+\define@key{askwoption}{thmframe}[itembox]{%
+  \@ifundefined{askw@thmbox@begin@#1}{%
+    \PackageError{askw.sty}{Unknown thmframe `#1'}{Use itembox or tcolorbox.}%
+  }{%
+    \def\askw@thmframe{#1}%
+    \@nameuse{askw@thmbox@load@#1}%
+  }%
+}
+\def\askw@thmbox@begin{\csname askw@thmbox@begin@\askw@thmframe\endcsname}
+\def\askw@thmbox@end{\csname askw@thmbox@end@\askw@thmframe\endcsname}
+
+%% itembox 版（ascmac）．頁をまたげない．
+\def\askw@thmbox@begin@itembox#1#2{\begin{itembox}[l]{#1#2}}
+\def\askw@thmbox@end@itembox{\end{itembox}}
+
+%% tcolorbox 版．頁をまたげる．寸法は itembox に合わせている．
+\def\askw@thmbox@load@tcolorbox{%
+  \RequirePackage{tcolorbox}%
+  \tcbuselibrary{skins,breakable}%
+  \tcbset{askwthm/.style={%
+    enhanced jigsaw,breakable,pad at break=6pt,
+    colback=white,colframe=black,coltitle=black,fonttitle=\normalfont,
+    boxrule=.8pt,arc=10pt,
+    left=9.2pt,right=9.2pt,top=11.4pt,bottom=9.2pt,boxsep=0pt,
+    before skip balanced=2pt,after skip balanced=5pt,
+    attach boxed title to top left={xshift=16pt,yshift*=-\tcboxedtitleheight/2},
+    boxed title style={%
+      enhanced,frame hidden,colback=white,boxrule=0pt,arc=0pt,
+      left=4pt,right=4pt,top=0pt,bottom=0pt,boxsep=0pt}}}%
+}
+\def\askw@thmbox@begin@tcolorbox#1#2{%
+  %% #2 の \refstepcounter が定理の番号（\@currentlabel）を消さないように，グループに入れる
+  \begin{tcolorbox}[askwthm,title={#1},before upper={\begingroup#2\endgroup}]}
+%% \@endpetrue：直後に空行がなければ字下げしない（itembox と同じ）
+\def\askw@thmbox@end@tcolorbox{\end{tcolorbox}\@endpetrue}
+
 \newcommand{\makethm}{\@ifstar{\makethm@star}{\makethm@nonstar}}
 \@onlypreamble{\makethm}
 
@@ -766,8 +660,8 @@
 
 \def\makethm@star#1#2{%
   \newenvironment{#1}[1][]{%
-    \begin{itembox}[l]{#2\m@syu@thmlabel{##1}}
-    }{\end{itembox}}%
+    \askw@thmbox@begin{#2\m@syu@thmlabel{##1}}{}%
+  }{\askw@thmbox@end}%
 }
 
 \def\makethm@nonstar#1{%
@@ -789,15 +683,13 @@
     \g@addto@macro\m@syu@thmoneelt{%
       \@xp\def\csname the#1\endcsname{\arabic{#1}}%
       \@addtoreset{#1}{section}}%
-    \g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
     \newenvironment{#1}[1][]{%
       \addtocounter{#1}{1}%
       \protected@edef\@currentlabel{#3\csname the#1\endcsname}%
-      \begin{itembox}[l]{%
-        #3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}%
-        \m@syu@href}%
-
-      }{\end{itembox}}%
+      \askw@thmbox@begin
+        {#3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}}%
+        {\m@syu@href}%
+      }{\askw@thmbox@end}%
     }{%
     \PackageError{askw.sty}{'#1' environment is already defined}\@eha
     }%
@@ -807,10 +699,10 @@
     \newenvironment{#1}[1][]{%
       \addtocounter{#2}{1}%
       \protected@edef\@currentlabel{#3\csname the#2\endcsname}%
-      \begin{itembox}[l]{%
-          #3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}%
-          \m@syu@href}%
-        }{\end{itembox}}%
+      \askw@thmbox@begin
+        {#3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}}%
+        {\m@syu@href}%
+      }{\askw@thmbox@end}%
     }%
   \fi
 }
@@ -840,7 +732,6 @@
   \g@addto@macro\m@syu@thmoneelt{%
     \@xp\def\csname the#1\endcsname{\arabic{#1}}%
     \@addtoreset{#1}{section}}%
-  \g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
   \toks@{#2}%
   \@xp\xdef\csname#1\endcsname{%
     \@nx\@thm{%
@@ -902,45 +793,33 @@
    \fi
 }
 
-\renewenvironment{proof}[1][\proofname]{%
+%% proof と answer の共通部分．#1: 見出し，#2: 見出しの句点，#3: 追加の設定
+\def\askw@proof@begin#1#2#3{%
   \pushQED{\qed}%
   \normalfont \topsep6\p@\@plus6\p@\relax
   \trivlist
-  %\interlinepenalty\@M
+  #3%
   \@itempenalty\@M
   \item[\hskip\labelsep
   \itshape
-  #1\@addpunct{\m@syu@afterpunct}]\quad
+  #1\@addpunct{#2}]\quad
   \if@thmlinebreak
     \@xp\@firstoftwo
   \else
     \@xp\@secondoftwo
   \fi
   {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
-}{\popQED\endtrivlist\@endpefalse}
+}
+\def\askw@proof@end{\popQED\endtrivlist\@endpefalse}
+
+\renewenvironment{proof}[1][\proofname]{%
+  \askw@proof@begin{#1}{\m@syu@afterpunct}{}%
+}{\askw@proof@end}
 
 \newenvironment{answer}[1][\textbf{解答}]{%
-  \let\m@syu@qed\qedsymbol
   \def\qedsymbol{（解答終）}%
-  \def\proofname@{#1}%
-  \pushQED{\qed}%
-  \normalfont \topsep6\p@\@plus6\p@\relax
-  \trivlist
-  \interlinepenalty\@M
-  \@itempenalty\@M
-  \item[\hskip\labelsep
-  \itshape
-  #1\@addpunct{\textbf{．}}]\quad
-  \if@thmlinebreak
-    \@xp\@firstoftwo
-  \else
-    \@xp\@secondoftwo
-  \fi
-  {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
-}{%
-  \popQED\endtrivlist\@endpefalse
-  \let\qedsymbol\m@syu@qed
-}
+  \askw@proof@begin{#1}{\textbf{．}}{\interlinepenalty\@M}%
+}{\askw@proof@end}
 
 %% --------------------------------------------------------------------
 %% 部の見出しと番号
@@ -1101,9 +980,6 @@
 \presetkeys[m@syu]{setmytitle}{author,date}{}
 
 \newcommand{\setmytitle}[1]{%
-  \ifm@syu@setmytitle
-    \@m@syu@alreadytitlesetted
-  \fi
   \setkeys[m@syu]{setmytitle}{#1}%
   \m@syu@setmytitletrue
 }
@@ -1113,9 +989,6 @@
 }
 
 \def\setmytitle@sec[#1]{%
-  \ifm@syu@setmytitle
-    \@m@syu@alreadytitlesetted
-  \fi
   \setkeys[m@syu]{setmytitle}{#1}%
   \m@syu@setmytitletrue
   \m@syu@mytitle
@@ -1182,103 +1055,36 @@
 %%%\thenumXX={hoge}
 %%%\p@enumXX={\theenumXX}
 %%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
-\newcount\c@sakura
-\newenvironment{sakura}
-  {\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\c@sakura\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-    (\romannumeral\the\c@sakura)}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
+%% enumerate を始め，いまの階層の番号の形を決める．\ref の出力も同じ形になる．
+%% #1: 番号の形（##1 がカウンタ），#2: 見出しだけに付ける句点
+\def\askw@enum@begin#1#2{%
+  \begin{enumerate}%
+  \def\askw@enum@form##1{#1}%
+  \edef\askw@enum@ctr{enum\romannumeral\the\@enumdepth}%
+  \@xp\edef\csname the\askw@enum@ctr\endcsname{%
+    \unexpanded\@xp\@xp\@xp{\@xp\askw@enum@form\csname c@\askw@enum@ctr\endcsname}}%
+  \@xp\edef\csname label\askw@enum@ctr\endcsname{%
+    \@xp\@nx\csname the\askw@enum@ctr\endcsname#2}%
+}
 
-\newenvironment{itemizecircle}
-  {\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-    ${\the\m@syu}^{\circ}$)}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
+\newenvironment{sakura}
+  {\askw@enum@begin{(\romannumeral##1)}{}\setlength{\parindent}{1em}}
+  {\end{enumerate}}
 
 \newenvironment{bracketitemize}
-{\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-      $({\the\m@syu})$}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
+  {\askw@enum@begin{$({\number##1})$}{}\setlength{\parindent}{1em}}
+  {\end{enumerate}}
 
 \@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
 }{
   \newenvironment{step}
-  {\begin{enumerate}
-      \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-      {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-        Step~\the\m@syu.}%
-      \setlength{\parindent}{1em}%
-    }{\end{enumerate}}
+    {\askw@enum@begin{Step~\number##1}{.}\setlength{\parindent}{1em}}
+    {\end{enumerate}}
 }
 
 \newenvironment{defiterm}[2][0em]
-{\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-      (#2\the\m@syu)}\setlength{\leftskip}{#1}}
-{\end{enumerate}}
-
-%% v2.11 の askw3.sty での環境名
-\let\romanitemize\sakura
-\let\endromanitemize\endsakura
-\let\circleitemize\itemizecircle
-\let\endcircleitemize\enditemizecircle
-\let\numitemize\bracketitemize
-\let\endnumitemize\endbracketitemize
-
-\newcommand{\reitem}[1]{%
-  \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-  {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-  (#1{\the\m@syu})%
-  }%
-}
-
-\newcommand{\setenumdepth}[1]{%
-  \ifnum #1<5 \@m@syu@toosmall
-  \else
-  \m@syu=#1\relax
-  \def\list##1##2{%
-    \ifnum \@listdepth >\m@syu
-      \@toodeep
-    \else
-      \global\advance\@listdepth\@ne
-    \fi
-    \rightmargin\z@
-    \listparindent\z@
-    \itemindent\z@
-    \csname @list\romannumeral\the\@listdepth\endcsname
-    \def\@itemlabel{##1}%
-    \let\makelabel\@mklab
-    \@nmbrlistfalse
-    ##2\relax
-    \@trivlist
-    \parskip\parsep
-    \parindent\listparindent
-    \advance\linewidth -\rightmargin
-    \advance\linewidth -\leftmargin
-    \advance\@totalleftmargin \leftmargin
-    \parshape \@ne \@totalleftmargin \linewidth
-    \ignorespaces
-  }
-  \m@syu=\thr@@\relax
-  \@whilenum \m@syu<#1 \relax
-  \do{\@definecounter{enum\romannumeral\the\m@syu}%
-    \advance\m@syu\@ne}%
-  \@definecounter{enum\romannumeral\the\m@syu}%
-  \def\enumerate{%
-    \ifnum \@enumdepth >#1 \@toodeep\else
-    \advance\@enumdepth \@ne
-    \edef\@enumctr{enum\romannumeral\the\@enumdepth}\fi
-    \@ifnextchar[{\@@enum@}{\@enum@}}%
-  \fi
-}
+  {\askw@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
+  {\end{enumerate}}
 
 %% --------------------------------------------------------------------
 %% 同値条件の証明（eqv 環境）
@@ -1418,43 +1224,18 @@
 
 \newcommand{\@nitem}[2][n]{#2_\nitem@temp,\dots,#2_{#1}}
 
-\newcommand{\nplace}[2]{%
-  \ifnum #1>\z@ \relax
-    \m@syu=\@ne\relax
-    \@whilenum\m@syu<#1\relax
-    \do{{#2}_{\the\m@syu},\advance\m@syu\@ne\relax}%
-    {#2}_{#1}%
-  \fi
-}
-
-\newcommand{\ntimes}[2]{%
-  \m@syu=\@ne\relax
-  \@whilenum\m@syu<#1\relax
-  \do{#2\relax\advance\m@syu\@ne}%
-  #2
-}
-
-\newcommand{\ithone}[1][i]{\mathop{\vphantom=\hat{1}}\limits^{\scriptscriptstyle{#1}}}
-
-\newcommand{\mif}[4]{%Zenkaku
-  \begin{cases}
-    #1&（#2\text{のとき．}）\\
-    #3&（#4\text{のとき．}）
-  \end{cases}%
-}
-
 \let\m@syu@cdots=\cdots
 \let\m@syu@cdot=\cdot
 
 \AtEndPreamble{
-  \def\cdots{%
+  \protected\def\cdots{%
     \ifmmode
       \m@syu@cdots
     \else
       \mbox{$\m@syu@cdots$}%
     \fi
   }
-  \def\cdot{%
+  \protected\def\cdot{%
     \ifmmode
       \m@syu@cdot
     \else
@@ -1541,51 +1322,6 @@
 }
 
 \newcommand{\addtoreset}[2]{\@addtoreset{#1}{#2}}
-
-%% --------------------------------------------------------------------
-%% 文献の引用
-%% --------------------------------------------------------------------
-%% m@syu@ams@<key> は ua-jecon.bst が .aux に書き出すラベル．
-%% 内部命令は ua-jecon.sty の \acite のものを上書きしないように askw@ で始める．
-\def\askw@cite@#1{[\csname m@syu@ams@\askw@cite@temp\endcsname, #1]}
-\def\askw@cite{[\csname m@syu@ams@\askw@cite@temp\endcsname]}
-
-\let\askw@cite@alt@\askw@cite@
-\let\askw@cite@alt\askw@cite
-
-\newcommand{\citechange}{%
-  \let\orig@cite\cite
-  \def\cite##1{%
-    \if@filesw\immediate\write\@auxout{\string\citation{##1}}\fi
-    \c@m@syu@cite=\z@\relax
-    \c@m@syu@cite@=\z@\relax
-    \let\askw@cite@\askw@cite@alt@
-    \let\askw@cite\askw@cite@alt
-    \@for\member:=##1\do{\advance\c@m@syu@cite\@ne}%
-    \@for\member:=##1\do{%
-      \ifnum\c@m@syu@cite=\@ne\relax
-        \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-          \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-        \fi
-      \else
-        \let\askw@cite@\relax
-        \let\askw@cite\relax
-        \advance\c@m@syu@cite@\@ne\relax
-        \ifnum\c@m@syu@cite@<\c@m@syu@cite\relax
-          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-          \fi
-          [\csname m@syu@ams@\member\endcsname,
-        \else
-          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-          \fi
-          \csname m@syu@ams@\member\endcsname]%
-        \fi
-      \fi}%
-    \xdef\askw@cite@temp{##1}\@ifstar\askw@cite@\askw@cite
-  }
-}
 
 %% --------------------------------------------------------------------
 %% 人名の記録
@@ -1794,11 +1530,6 @@
 \newcommand{\ltext}{\Text\Text\Text\Text\Text}
 
 \newcommand{\TODO}[1][]{\PackageWarning{askw.sty}{TODO! #1}}
-
-%% --------------------------------------------------------------------
-%% 後始末
-%% --------------------------------------------------------------------
-\m@syu@elt
 %</askw>
 %    \end{macrocode}
 %
@@ -1807,7 +1538,7 @@
 %    \begin{macrocode}
 %<*askw3>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw3}[2026/12/22 v3.0 Compatibility wrapper for askw]
+\ProvidesPackage{askw3}[2026/12/22 v4.0 Compatibility wrapper for askw]
 
 \DeclareOption*{\PassOptionsToPackage{\CurrentOption}{askw}}
 \ProcessOptions\relax

@@ -1,4 +1,4 @@
-% askw とひな形の動作確認．このフォルダで次のように組版し，エラーが出ず，
+% askw とひな形の動作確認．このフォルダで次のように2回組版し，エラーが出ず，
 %   TEXINPUTS=..:../template: uplatex askw-test
 % 最後に「askw-test: 0 failure(s)」と表示されれば合格である．
 \documentclass[uplatex,dvi=dvipdfmx,ja=standard,japaram={units}]{bxjsarticle}
@@ -7,6 +7,8 @@
 \usepackage{tikz-cd}
 \usepackage{mathrsfs}
 \usepackage{askw-note}
+% \def\thmframe{tcolorbox}\input{askw-test} とすると，もう一方の枠で確かめられる
+\ifdefined\thmframe\edef\next{\noexpand\askwoption{thmframe=\thmframe}}\next\fi
 \makeatletter
 \newcount\failures
 \newcommand\assert[2]{\ifnum\pdfstrcmp{#1}{#2}=\z@\else
@@ -14,10 +16,7 @@
 % 2つの数式の幅が等しいことを確かめる
 \newcommand\sameMath[2]{%
   \setbox0\hbox{$#1$}\setbox2\hbox{$#2$}\assert{\the\wd0}{\the\wd2}}
-\@namedef{m@syu@ams@keyA}{AB12}
-\@namedef{m@syu@ams@keyB}{CD34}
 \makeatother
-\citechange
 \begin{document}
 \mytitle{askw の動作確認}
 \tableofcontents
@@ -35,14 +34,10 @@
 \begin{answer} 解答の本文． \end{answer}
 
 \section{箇条書き}
-\begin{sakura} \item 一つめ \item 二つめ \end{sakura}
-\begin{itemizecircle} \item 一つめ \end{itemizecircle}
-\begin{bracketitemize} \item 一つめ \end{bracketitemize}
-\begin{romanitemize} \item 一つめ \end{romanitemize}
-\begin{circleitemize} \item 一つめ \end{circleitemize}
-\begin{numitemize} \item 一つめ \end{numitemize}
-\begin{step} \item 一つめ \end{step}
-\begin{defiterm}{T} \item 一つめ \end{defiterm}
+\begin{sakura} \item 一つめ \item\label{item:sakura} 二つめ \end{sakura}
+\begin{bracketitemize} \item\label{item:bracket} 一つめ \end{bracketitemize}
+\begin{step} \item\label{item:step} 一つめ \end{step}
+\begin{defiterm}{T} \item\label{item:defi} 一つめ \end{defiterm}
 \begin{eqv} \item 必要． \item 十分． \end{eqv}
 \begin{eqv}[3] \item 一． \item 二． \item 三． \end{eqv}
 % v2.11 までは \eqvlabelset がエラーになった
@@ -61,15 +56,20 @@
   {\left\langle\spanned{a}\mathrel{}\middle|\mathrel{}\spanned{b}{c}\right\rangle}
 \sameMath{\spanned{a} {b}}{\left\langle a\right\rangle b}
 $\begin{aligned} \spanned{a} & = \spanned{a}{b} \\ \spanned{a} & \end{aligned}$
-$\mkset{a}{b}$，$\nitem{x}$，$\nitem<0>[r]{x}$，$\nplace{3}{x}$，$\ntimes{3}{x}$，
-文中の\cdots と\cdot，$\ses[f][g]{A}{B}{C}$，$\ithone$，\uml{o}，\romannum{4}．
+$\mkset{a}{b}$，$\nitem{x}$，$\nitem<0>[r]{x}$，
+文中の\cdots と\cdot，$\ses[f][g]{A}{B}{C}$，\uml{o}，\romannum{4}．
 \[ \ses[f][g]{A}{B}{C} \]
 \[ \begin{tikzcd} A\nxcell[f] B\darrow[g]\\ {}\nxcell C \end{tikzcd} \]
 \[ \spec\Z,\ \ideal{p},\ \oka,\ \opcat{C},\ \ilim[i]M_i,\ \plim M_i,\ \E,\ \G \]
 \symlist{$\Z$}{整数全体}
 
-\section{引用}
-\cite{keyA}，\cite{keyA}*{Thm.1}，\cite{keyA,keyB}．
+\section{$a\cdot b\cdots$ 節の題と相互参照}
+\newcommand\sameText[2]{\setbox0\hbox{#1}\setbox2\hbox{#2}\assert{\the\wd0}{\the\wd2}}
+% 項目の \ref は見出しと同じ形になる（2回目の組版から確かめる）
+\makeatletter\@ifundefined{r@item:sakura}{}{%
+  \sameText{\ref{item:sakura}}{(ii)}\sameText{\ref{item:step}}{Step~1}%
+  \sameText{\ref{item:bracket}}{$(1)$}\sameText{\ref{item:defi}}{(T1)}%
+  \sameText{\ref{defi:a}}{定義0.1.1}}\makeatother
 
 \typeout{askw-test: \the\failures\space failure(s)}
 \end{document}
