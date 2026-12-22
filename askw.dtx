@@ -66,7 +66,6 @@
 %v2.11から動作が変わるのは次の点です．
 %\begin{itemize}
 %	\item \cs{ses}は，文中の数式では\cs{xrightarrow}で，別行立ての数式ではtikzcd環境で組みます．
-%	\item \cs{thmnumonly}を指定した定理環境は，番号の後にピリオドを付けます．
 %	\item answer環境の終わりの記号を全角括弧の「（解答終）」にし，見出しの後の句点を太字にします．
 %	\item 枠付き定理環境の補足は，p-\TeX 系以外では欧文の括弧で囲みます．
 %	\item 定理番号の節番号には\cs{arabic}|{section}|ではなく\cs{thesection}を使います．
@@ -842,7 +841,7 @@
 
 \newcommand{\thmnumonly}[1]{%
   \g@addto@macro\m@syu@thmelt{%
-    \@xp\def\csname the#1\endcsname{\arabic{#1}.}%
+    \@xp\def\csname the#1\endcsname{\arabic{#1}}%
   }%
   \g@addto@macro\m@syu@thmtwoelt{%
     \@xp\def\csname the#1\endcsname{\arabic{#1}}%

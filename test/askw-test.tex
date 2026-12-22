@@ -27,6 +27,8 @@
 \begin{thm} \ref{defi:a}を使う． \end{thm}
 \begin{ex} 例の本文． \end{ex}
 \begin{exer}\label{exer:a} 問の本文． \end{exer}
+% 番号に点を含めない（見出しの「．」と重なって「問 1.．」になるため）
+\makeatletter\assert{\theexer}{1}\makeatother
 \begin{thm-quote}[補足] 引用した定理． \end{thm-quote}
 \begin{proof} 証明の本文． \end{proof}
 \begin{answer} 解答の本文． \end{answer}
