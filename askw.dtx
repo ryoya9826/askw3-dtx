@@ -1,7 +1,7 @@
 % 
 % ^^A askw.dtx
 %
-% \CheckSum{2802}
+% \CheckSum{2693}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -10,8 +10,9 @@
 % \changes{v2.1}{2021/03/10}{Add namelabelOP}
 % \changes{v2.11}{2021/05/14}{Bug fix}
 % \changes{v3.0}{2026/12/22}{Merge askw.sty and askw3.sty. Add templates}
+% \changes{v4.0}{2026/12/22}{Remove unused macros}
 %
-% \title{askw package~v3.0}
+% \title{askw package~v4.0}
 % \author{Ryoya ANDO \thanks{twitter:@Reincarnatorsan, \protect\url{https://ryoya9826.github.io/}}}
 % \date{2026/12/22}
 % \maketitle
@@ -75,6 +76,13 @@
 %	\item \cs{spanned}\marg{a}\marg{b}と書けるようにします．従来の\cs{spanned}\oarg{b}\marg{a}も使えます．
 %\end{itemize}
 %あわせて，\cs{eqvlabelset}がエラーになる不具合と，版の情報が出力されない不具合を修正．
+%\subsubsection*{v4.0, 2026/12/22}
+%使っていない機能を削除．
+%\begin{itemize}
+%	\item 箇条書き：itemizecircle, romanitemize, circleitemize, numitemize環境と\cs{reitem}．romanitemizeの代わりにsakura，numitemizeの代わりにbracketitemizeを使ってください．
+%	\item 数式：\cs{nplace}, \cs{ntimes}, \cs{ithone}, \cs{mif}．
+%\end{itemize}
+%\textsf{askw3.sty}から読み込んだ場合も，これらは使えません．
 %\subsection{Files}
 %本体の\textsf{askw.sty}と，文書ごとに書き換えるひな形に分かれています．本体は\texttt{askw.dtx}から生成するので，直接は書き換えないでください．カスタマイズしたいときは，ひな形を文書と同じフォルダに写して編集します．
 %\begin{itemize}
@@ -247,7 +255,7 @@
 %
 %\macro{citechange}\cs{citechange}をプリアンブルに書くと，\cs{cite}がua-jecon.bstの作る短いラベルを出力するようになります．補足は\cs{cite}\marg{key}|*|\marg{note}のように書きます．
 %
-%\macro{nitem}\macro{ntimes}\macro{nplace}\cs{nitem}命令は\cs{nitem}\oarg{alph}\marg{arg}のようにして繰り返しを記述します．\meta{alph}を省略すると，"n"であると解釈されます．すなわち|\nitem{\alpha}|では$\nitem{\alpha}$となり，|\nitem[k]{\alpha}|では$\nitem[k]{\alpha}$と出力します．また１から始めるのではなく任意の値から始めたい場合，例えば$\nitem<r>[r+n]{\alpha}$を出力するには\cs{nitem} |<r>[r+n]{\alpha}|のようにします．これの類似として次のコマンド\cs{ntimes}, \cs{nplace}が用意されています．\cs{ntimes}の書式は\cs{ntimes}\marg{num}\marg{arg}で，\meta{num}には2以上の整数を，\meta{arg}には繰り返したいものを記述します．このコマンドは区切りなしに\meta{num}回の\meta{arg}を出力します．例えば|\ntimes{5}{\alpha}|で$\ntimes{5}{\alpha}$となります．また\cs{nplace}命令は\cs{nitem}においてアルファベットでなく数字を指定するもので，区切り付きで出力します．書式は\cs{nplace}\marg{num}{\marg{arg}で\meta{num}は省略できません．
+%\macro{nitem}\cs{nitem}命令は\cs{nitem}\oarg{alph}\marg{arg}のようにして繰り返しを記述します．\meta{alph}を省略すると，"n"であると解釈されます．すなわち|\nitem{\alpha}|では$\nitem{\alpha}$となり，|\nitem[k]{\alpha}|では$\nitem[k]{\alpha}$と出力します．また１から始めるのではなく任意の値から始めたい場合，例えば$\nitem<r>[r+n]{\alpha}$を出力するには\cs{nitem} |<r>[r+n]{\alpha}|のようにします．
 %
 %\macro{nxcell}\macro{ses}\textbf{これらのマクロはTi\textit{k}Z--cdパッケージを前提にします．} 可換図式を書く際に記述を簡単にするコマンドをいくつか用意しています．\cs{nxcell}は\cs{nxcell}\oarg{label}のように使い， Ti\textit{k}Z--cdでの\cs{arrow}[r]\&と等価です．省略可能引数\oarg{label}を指定した場合には\cs{arrow}[r,"label"]\&として働きます．ただし次のセルを何も指定しなくてもエラーを出さないように|{}|を次のセルに配置します．例えば次の例を見て下さい．
 %
@@ -333,26 +341,18 @@
 %\subsubsection{Environment}
 %本パッケージではいくつかの環境が新しく定義されています．それを紹介しましょう．
 %
-%まずは箇条書きを与える環境で，romanitemize, circleitemize, numitemize, step環境です．はじめの3つは，それぞれsakura, itemizecircle, bracketitemizeという名前でも使えます．使用方法はenumerate環境と同じく\cs{item}を用いて箇条書きにします．そちらの使用方法を参考にしてください．使用例は次のようになります．
-% 
-%  romanitemize環境；
-% \begin{romanitemize}
+%まずは箇条書きを与える環境で，sakura, bracketitemize, step環境です．使用方法はenumerate環境と同じく\cs{item}を用いて箇条書きにします．使用例は次のようになります．
+%
+%  sakura環境；
+% \begin{sakura}
 % \item This is a meaningless sample text.
 % \item This is a meaningless sample text.
+% \end{sakura}
+%  bracketitemize環境；
+% \begin{bracketitemize}
 % \item This is a meaningless sample text.
-% \end{romanitemize}
-%  circleitemize環境；
-% \begin{circleitemize}
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \end{circleitemize}
-%  numitemize環境；
-% \begin{numitemize}
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \item This is a meaningless sample text.
-	% \end{numitemize}
+% \item This is a meaningless sample text.
+% \end{bracketitemize}
 %  step環境；
 % \begin{step}
 	% \item This is a meaningless sample text.
@@ -431,7 +431,7 @@
 %    \begin{macrocode}
 %<*askw>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw}[2026/12/22 v3.0 Personal macro collection]
+\ProvidesPackage{askw}[2026/12/22 v4.0 Personal macro collection]
 
 %% --------------------------------------------------------------------
 %% 準備
@@ -1191,14 +1191,6 @@
     \setlength{\parindent}{1em}%
   }{\end{enumerate}}
 
-\newenvironment{itemizecircle}
-  {\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-    ${\the\m@syu}^{\circ}$)}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
-
 \newenvironment{bracketitemize}
 {\begin{enumerate}
     \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
@@ -1224,21 +1216,6 @@
     {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
       (#2\the\m@syu)}\setlength{\leftskip}{#1}}
 {\end{enumerate}}
-
-%% v2.11 の askw3.sty での環境名
-\let\romanitemize\sakura
-\let\endromanitemize\endsakura
-\let\circleitemize\itemizecircle
-\let\endcircleitemize\enditemizecircle
-\let\numitemize\bracketitemize
-\let\endnumitemize\endbracketitemize
-
-\newcommand{\reitem}[1]{%
-  \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-  {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-  (#1{\the\m@syu})%
-  }%
-}
 
 \newcommand{\setenumdepth}[1]{%
   \ifnum #1<5 \@m@syu@toosmall
@@ -1417,31 +1394,6 @@
   \@nitem}
 
 \newcommand{\@nitem}[2][n]{#2_\nitem@temp,\dots,#2_{#1}}
-
-\newcommand{\nplace}[2]{%
-  \ifnum #1>\z@ \relax
-    \m@syu=\@ne\relax
-    \@whilenum\m@syu<#1\relax
-    \do{{#2}_{\the\m@syu},\advance\m@syu\@ne\relax}%
-    {#2}_{#1}%
-  \fi
-}
-
-\newcommand{\ntimes}[2]{%
-  \m@syu=\@ne\relax
-  \@whilenum\m@syu<#1\relax
-  \do{#2\relax\advance\m@syu\@ne}%
-  #2
-}
-
-\newcommand{\ithone}[1][i]{\mathop{\vphantom=\hat{1}}\limits^{\scriptscriptstyle{#1}}}
-
-\newcommand{\mif}[4]{%Zenkaku
-  \begin{cases}
-    #1&（#2\text{のとき．}）\\
-    #3&（#4\text{のとき．}）
-  \end{cases}%
-}
 
 \let\m@syu@cdots=\cdots
 \let\m@syu@cdot=\cdot
@@ -1807,7 +1759,7 @@
 %    \begin{macrocode}
 %<*askw3>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw3}[2026/12/22 v3.0 Compatibility wrapper for askw]
+\ProvidesPackage{askw3}[2026/12/22 v4.0 Compatibility wrapper for askw]
 
 \DeclareOption*{\PassOptionsToPackage{\CurrentOption}{askw}}
 \ProcessOptions\relax
