@@ -1,0 +1,102 @@
+%% askw-note.sty
+%%
+%% ノートの体裁のひな形である．文書と同じフォルダに写し，自由に書き換えて使う．
+%% 本体の askw.sty は書き換えず，変えたいことはこのファイルに書く．
+%%
+%% Copyright (c) 2017-2026 Ryoya Ando
+%% https://github.com/ryoya9826/askw3-dtx
+%% This work is released under the MIT License.
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{askw-note}
+
+%% 日付を指定するのは，TeX のツリーに残った古い askw.sty が
+%% 読まれたときに警告を出すためである．
+\RequirePackage{askw}[2026/12/22]
+\RequirePackage{askw-math}
+
+\askwoption{thmlinebreak,thmnumber=3,dottedtoc,sectionmark}
+
+\def\thepart{\arabic{part}}
+
+\c@tocdepth=\@ne
+
+\@addtoreset{section}{part}
+\@addtoreset{equation}{section}
+
+\newtheoremstyle{m@syustyle}{}{}{\normalfont}{}{\normalfont}{}{ }{}
+\newtheoremstyle{exerstyle}{}{}{\normalfont}{}{\bfseries}{．}{ }{}
+
+\theoremstyle{m@syustyle}
+\makethm{defi}{定義}
+\makethm{prop}[defi]{命題}
+\makethm{thm}[defi]{定理}
+\makethm{cor}[defi]{系}
+\makethm{lem}[defi]{補題}
+\makethm{surex}[defi]{例}
+\newtheorem{ex}[defi]{例}
+\makethm{axi}{公理}
+\makethm{conj}[defi]{予想}
+\makethm{ques}{問題}
+\makethm*{ques*}{問題}
+\makethm{fact}[defi]{事実}
+\makethm{defiprop}[defi]{定義--命題}
+
+\theoremstyle{exerstyle}
+\newtheorem{exer}{問}
+\newtheorem{note}{記法}
+\@addtoreset{exer}{part}
+\newtheorem*{rem}{注意}
+\newtheorem{obs}[defi]{注意} %番号あり
+\newtheorem{const}[defi]{構成}
+\newtheorem{prob}{問題}
+\newtheorem*{prob*}{問題}
+
+\thmnumonly{exer}
+\thmnumonly{note}
+\thmnumonly{prob}
+\thmnumonly{prob*}
+\theoremstyle{plain}
+
+\AtBeginDocument{
+  \def\figurename{Figure.}
+  \def\tablename{Table.}
+  \def\abstractname{Abstract}
+  \def\postpartname{章}
+
+  \def\proofname{\textbf{証明}}
+  \def\qedsymbol{（証明終）}%Zenkaku
+}
+
+\setmytitle{author={安藤 遼哉},date=}
+
+\@ifpackageloaded{amssymb}
+{\DeclareSymbolFontAlphabet{\mathbb}{AMSb}}{}
+
+%%\newcommand{\uml}[1]{\"#1}
+
+\@ifundefined{plainifnotempty}{}{
+  \renewcommand{\plainifnotempty}{\relax}
+}
+
+\renewcommand{\headfont}{\gtfamily\bfseries}
+
+\newcounter{quote}
+\@addtoreset{quote}{part}
+\newenvironment{thm-quote}[1][]{%
+  \addtocounter{defi}{1}%
+  \m@syu@href
+  \ifnum\c@quote<\z@
+  \addtocounter{quote}{2}%
+  \else
+  \addtocounter{quote}{1}%
+  \fi
+  \protected@edef\@currentlabel{定理\thedefi~\Alph{quote}}%
+  \begin{itembox}[l]{定理\textit{\thedefi~\Alph{quote}}\m@syu@thmlabel{#1}}}
+  {\end{itembox}}
+
+\AtEndPreamble{
+  \@ifpackageloaded{hyperref}{\relax}{\let\phantomsection\relax}
+}
+
+\endinput

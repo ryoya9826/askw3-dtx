@@ -1,2 +1,3 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# 作業コピーもリポジトリも LF に統一する（docstrip の生成物と揃えるため）
+* text=auto eol=lf
+*.pdf binary
