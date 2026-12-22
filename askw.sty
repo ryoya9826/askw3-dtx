@@ -15,7 +15,7 @@
 
 %%-->
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw}[2026/12/22 v4.0 Personal macro collection]
+\ProvidesPackage{askw}[2026/12/22 v4.1 Personal macro collection]
 
 %% --------------------------------------------------------------------
 %% 準備
@@ -642,35 +642,45 @@
 %%%\thenumXX={hoge}
 %%%\p@enumXX={\theenumXX}
 %%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
-%% enumerate を始め，いまの階層の番号の形を決める．\ref の出力も同じ形になる．
-%% #1: 番号の形（##1 がカウンタ），#2: 見出しだけに付ける句点
+%% enumerate を始め，いまの階層の番号の形を次のように決める．（See Source2e）
+%%   \theenumXX  ：番号だけ．\ref の出力になる
+%%   \labelenumXX：見出し．\theenumXX に括弧などを付ける
+%%   \p@enumXX   ：入れ子のとき \ref の前に付く，外側の番号（「i.」など）
+%% #1: 番号の形（##1 はカウンタ名），#2: 見出しの形（##1 は \theenumXX）
 \def\m@syu@enum@begin#1#2{%
   \begin{enumerate}%
-  \def\m@syu@enum@form##1{#1}%
-  \edef\m@syu@enum@ctr{enum\romannumeral\the\@enumdepth}%
+  \def\m@syu@enum@the##1{#1}%
+  \def\m@syu@enum@label##1{#2}%
+  \edef\m@syu@enum@ctr{enum\romannumeral\@enumdepth}%
   \@xp\edef\csname the\m@syu@enum@ctr\endcsname{%
-    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@form\csname c@\m@syu@enum@ctr\endcsname}}%
+    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@the\@xp{\m@syu@enum@ctr}}}%
   \@xp\edef\csname label\m@syu@enum@ctr\endcsname{%
-    \@xp\@nx\csname the\m@syu@enum@ctr\endcsname#2}%
+    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@label\csname the\m@syu@enum@ctr\endcsname}}%
+  \ifnum\@enumdepth>\@ne
+    \edef\m@syu@enum@parent{enum\romannumeral\numexpr\@enumdepth-\@ne\relax}%
+    \@xp\edef\csname p@\m@syu@enum@ctr\endcsname{%
+      \@xp\@nx\csname p@\m@syu@enum@parent\endcsname
+      \@xp\@nx\csname the\m@syu@enum@parent\endcsname.}%
+  \fi
 }
 
 \newenvironment{sakura}
-  {\m@syu@enum@begin{(\romannumeral##1)}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{\roman{##1}}{(##1)}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \newenvironment{bracketitemize}
-  {\m@syu@enum@begin{$({\number##1})$}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{\arabic{##1}}{$({##1})$}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
 }{
   \newenvironment{step}
-    {\m@syu@enum@begin{Step~\number##1}{.}\setlength{\parindent}{1em}}
+    {\m@syu@enum@begin{\arabic{##1}}{Step~##1.}\setlength{\parindent}{1em}}
     {\end{enumerate}}
 }
 
 \newenvironment{defiterm}[2][0em]
-  {\m@syu@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
+  {\m@syu@enum@begin{#2\arabic{##1}}{(##1)}\setlength{\leftskip}{#1}}
   {\end{enumerate}}
 
 %% --------------------------------------------------------------------

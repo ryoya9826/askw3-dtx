@@ -35,6 +35,11 @@
 
 \section{箇条書き}
 \begin{sakura} \item 一つめ \item\label{item:sakura} 二つめ \end{sakura}
+\begin{sakura} \item 外側
+  \begin{sakura} \item 内側 \item\label{item:inner} 内側
+    \begin{bracketitemize} \item\label{item:deep} さらに内側 \end{bracketitemize}
+  \end{sakura}
+\end{sakura}
 \begin{bracketitemize} \item\label{item:bracket} 一つめ \end{bracketitemize}
 \begin{step} \item\label{item:step} 一つめ \end{step}
 \begin{defiterm}{T} \item\label{item:defi} 一つめ \end{defiterm}
@@ -65,10 +70,11 @@ $\mkset{a}{b}$，$\nitem{x}$，$\nitem<0>[r]{x}$，
 
 \section{$a\cdot b\cdots$ 節の題と相互参照}
 \newcommand\sameText[2]{\setbox0\hbox{#1}\setbox2\hbox{#2}\assert{\the\wd0}{\the\wd2}}
-% 項目の \ref は見出しと同じ形になる（2回目の組版から確かめる）
+% 項目の \ref は番号だけになる（2回目の組版から確かめる）
 \makeatletter\@ifundefined{r@item:sakura}{}{%
-  \sameText{\ref{item:sakura}}{(ii)}\sameText{\ref{item:step}}{Step~1}%
-  \sameText{\ref{item:bracket}}{$(1)$}\sameText{\ref{item:defi}}{(T1)}%
+  \sameText{\ref{item:sakura}}{ii}\sameText{\ref{item:step}}{1}%
+  \sameText{\ref{item:bracket}}{1}\sameText{\ref{item:defi}}{T1}%
+  \sameText{\ref{item:inner}}{i.ii}\sameText{\ref{item:deep}}{i.ii.1}%
   \sameText{\ref{defi:a}}{定義0.1.1}}\makeatother
 
 \typeout{askw-test: \the\failures\space failure(s)}

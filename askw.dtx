@@ -1,7 +1,7 @@
 % 
 % ^^A askw.dtx
 %
-% \CheckSum{2220}
+% \CheckSum{2256}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -11,8 +11,9 @@
 % \changes{v2.11}{2021/05/14}{Bug fix}
 % \changes{v3.0}{2026/12/22}{Merge askw.sty and askw3.sty. Add templates}
 % \changes{v4.0}{2026/12/22}{Remove unused macros}
+% \changes{v4.1}{2026/12/22}{Separate \cs{theenumi} and \cs{labelenumi} in list environments}
 %
-% \title{askw package~v4.0}
+% \title{askw package~v4.1}
 % \author{Ryoya ANDO \thanks{twitter:@Reincarnatorsan, \protect\url{https://ryoya9826.github.io/}}}
 % \date{2026/12/22}
 % \maketitle
@@ -96,6 +97,8 @@
 %	\item sectionmarkは，\LaTeX 本体の\cs{@sect}を写して書き換えるのをやめ，元の\cs{@sect}を呼ぶように変更．
 %	\item \cs{setmytitle}を2回使ったときの警告を廃止．
 %\end{itemize}
+%\subsubsection*{v4.1, 2026/12/22}
+%sakura, bracketitemize, step, defiterm環境で，番号（\cs{theenumi}など）と見出し（\cs{labelenumi}など）を分けました．\cs{ref}は，見出しの括弧などを除いた番号だけを出力します（sakuraなら「ii」，defitermなら「T1」）．本文では|(\ref{x})|や|Step~\ref{x}|のように書いてください．入れ子の項目は「i.ii」のように，外側の番号を付けて出力します．
 %\subsection{Files}
 %本体の\textsf{askw.sty}と，文書ごとに書き換えるひな形に分かれています．本体は\texttt{askw.dtx}から生成するので，直接は書き換えないでください．カスタマイズしたいときは，ひな形を文書と同じフォルダに写して編集します．
 %\begin{itemize}
@@ -428,7 +431,7 @@
 %    \begin{macrocode}
 %<*askw>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw}[2026/12/22 v4.0 Personal macro collection]
+\ProvidesPackage{askw}[2026/12/22 v4.1 Personal macro collection]
 
 %% --------------------------------------------------------------------
 %% 準備
@@ -1055,35 +1058,45 @@
 %%%\thenumXX={hoge}
 %%%\p@enumXX={\theenumXX}
 %%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
-%% enumerate を始め，いまの階層の番号の形を決める．\ref の出力も同じ形になる．
-%% #1: 番号の形（##1 がカウンタ），#2: 見出しだけに付ける句点
+%% enumerate を始め，いまの階層の番号の形を次のように決める．（See Source2e）
+%%   \theenumXX  ：番号だけ．\ref の出力になる
+%%   \labelenumXX：見出し．\theenumXX に括弧などを付ける
+%%   \p@enumXX   ：入れ子のとき \ref の前に付く，外側の番号（「i.」など）
+%% #1: 番号の形（##1 はカウンタ名），#2: 見出しの形（##1 は \theenumXX）
 \def\m@syu@enum@begin#1#2{%
   \begin{enumerate}%
-  \def\m@syu@enum@form##1{#1}%
-  \edef\m@syu@enum@ctr{enum\romannumeral\the\@enumdepth}%
+  \def\m@syu@enum@the##1{#1}%
+  \def\m@syu@enum@label##1{#2}%
+  \edef\m@syu@enum@ctr{enum\romannumeral\@enumdepth}%
   \@xp\edef\csname the\m@syu@enum@ctr\endcsname{%
-    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@form\csname c@\m@syu@enum@ctr\endcsname}}%
+    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@the\@xp{\m@syu@enum@ctr}}}%
   \@xp\edef\csname label\m@syu@enum@ctr\endcsname{%
-    \@xp\@nx\csname the\m@syu@enum@ctr\endcsname#2}%
+    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@label\csname the\m@syu@enum@ctr\endcsname}}%
+  \ifnum\@enumdepth>\@ne
+    \edef\m@syu@enum@parent{enum\romannumeral\numexpr\@enumdepth-\@ne\relax}%
+    \@xp\edef\csname p@\m@syu@enum@ctr\endcsname{%
+      \@xp\@nx\csname p@\m@syu@enum@parent\endcsname
+      \@xp\@nx\csname the\m@syu@enum@parent\endcsname.}%
+  \fi
 }
 
 \newenvironment{sakura}
-  {\m@syu@enum@begin{(\romannumeral##1)}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{\roman{##1}}{(##1)}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \newenvironment{bracketitemize}
-  {\m@syu@enum@begin{$({\number##1})$}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{\arabic{##1}}{$({##1})$}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
 }{
   \newenvironment{step}
-    {\m@syu@enum@begin{Step~\number##1}{.}\setlength{\parindent}{1em}}
+    {\m@syu@enum@begin{\arabic{##1}}{Step~##1.}\setlength{\parindent}{1em}}
     {\end{enumerate}}
 }
 
 \newenvironment{defiterm}[2][0em]
-  {\m@syu@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
+  {\m@syu@enum@begin{#2\arabic{##1}}{(##1)}\setlength{\leftskip}{#1}}
   {\end{enumerate}}
 
 %% --------------------------------------------------------------------
@@ -1538,7 +1551,7 @@
 %    \begin{macrocode}
 %<*askw3>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw3}[2026/12/22 v4.0 Compatibility wrapper for askw]
+\ProvidesPackage{askw3}[2026/12/22 v4.1 Compatibility wrapper for askw]
 
 \DeclareOption*{\PassOptionsToPackage{\CurrentOption}{askw}}
 \ProcessOptions\relax
