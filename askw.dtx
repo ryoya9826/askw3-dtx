@@ -1,7 +1,7 @@
 % 
-% ^^A askw3.dtx
+% ^^A askw.dtx
 %
-% \CheckSum{2466}
+% \CheckSum{3294}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -9,16 +9,18 @@
 % \changes{v2.0}{2020/05/01}{Add makethm, surrounded theorem environment}
 % \changes{v2.1}{2021/03/10}{Add namelabelOP}
 % \changes{v2.11}{2021/05/14}{Bug fix}
+% \changes{v3.0}{2026/12/22}{Merge askw.sty and askw3.sty. Add askw-math.sty and askw-note.sty}
 %
-% \title{askw3 package~v2.11}
+% \title{askw package~v3.0}
 % \author{Ryoya ANDO \thanks{twitter:@Reincarnatorsan, \protect\url{https://ryoya9826.github.io/}}}
-% \date{2021/05/14}
+% \date{2026/12/22}
 % \maketitle
 % \iffalse
 %<*driver>
+\normalfont % TeX Live 2026 の pLaTeX 系で doc.sty がエラーになるのを避ける
 \documentclass[dvipdfmx]{jltxdoc}
 \let\cmd\relax
-\usepackage{askw3}
+\usepackage{askw}
 \usepackage{manfnt}					%急カーブ
 \usepackage{spverbatim}				%\verb中に改行
 \usepackage{tikz,tikz-cd}
@@ -29,28 +31,19 @@
 \makethm{defi}{定義}
 \makethm{thm}[defi]{定理}
 \RecordChanges
-\GetFileInfo{askw3.sty}
+\GetFileInfo{askw.sty}
 \begin{document}
-	\DocInput{askw3.dtx}
+	\DocInput{askw.dtx}
 	\PrintChanges
 \end{document}
 %</driver>
 % \fi
 %
-% \iffalse
-%<*askw3>
-%%% This is file `askw3.sty',
-%%% Copyright  2017-2021 Ryoya Ando (@Reincarnatorsan)
-%%% GitHub:	https://github.com/ryoya9826/askw3-dtx 
-%</askw3>
-%<askw>\NeedsTeXFormat{LaTeX2e}
-%<askw>\ProvidesPackage{askw3}[2021/05/14 v2.11]
-%\fi
 % \newenvironment{titebend}{\par\dbend\vspace*{1zh}\par}{\par\hspace*{\fill}\dbend\vspace*{1zh}\par}
 %
 % \section{Licenses} 
 % 
-%  修正BSDライセンス(The BSD 2-Clause License)の下で配布される．
+%  MITライセンスの下で配布されます．全文は\texttt{LICENSE}を参照してください．
 % \section{User Manual}
 %\subsection{Update History}
 %\subsubsection*{v0.0, 2017/01/22}
@@ -67,10 +60,34 @@
 %tlarrayパッケージへの依存関係を解消.人名索引機能(\cs{namelabelOP})を追加．
 %\subsubsection*{v2.11, 2021/05/14}
 %hyperrefまわりのバグを修正．
+%\subsubsection*{v3.0, 2026/12/22}
+%枝分かれしていた\textsf{askw.sty}と\textsf{askw3.sty}を\textsf{askw.sty}に統合．数学記号を\textsf{askw-math.sty}に，ノートの体裁を\textsf{askw-note.sty}に分けて追加．ライセンスをMITに変更．
+%
+%v2.11から動作が変わるのは次の点です．
+%\begin{itemize}
+%	\item \cs{ses}は，文中の数式では\cs{xrightarrow}で，別行立ての数式ではtikzcd環境で組みます．
+%	\item \cs{thmnumonly}を指定した定理環境は，番号の後にピリオドを付けます．
+%	\item answer環境の終わりの記号を全角括弧の「（解答終）」にし，見出しの後の句点を太字にします．
+%	\item 枠付き定理環境の補足は，p-\TeX 系以外では欧文の括弧で囲みます．
+%	\item 定理番号の節番号には\cs{arabic}|{section}|ではなく\cs{thesection}を使います．
+%	\item \cs{cdot}と\cs{cdots}を数式の外でも使えるようにします．
+%	\item \cs{mytitle}は，hyperrefパッケージがあればPDFの表題と著者名も設定します．
+%	\item eqv環境の終わりで改段落しません．
+%	\item \cs{spanned}\marg{a}\marg{b}と書けるようにします．従来の\cs{spanned}\oarg{b}\marg{a}も使えます．
+%\end{itemize}
+%あわせて，\cs{eqvlabelset}がエラーになる不具合と，版の情報が出力されない不具合を修正．
+%\subsection{Files}
+%\texttt{askw.dtx}から次の4つのファイルを生成します．
+%\begin{itemize}
+%	\item \textsf{askw.sty}：本体．
+%	\item \textsf{askw-math.sty}：数学記号の短い名前．\cs{R}や\cs{E}のような短い名前を多数定義するので，本体からは読み込みません．単独でも使えます．
+%	\item \textsf{askw-note.sty}：筆者のノートの体裁．上の2つを読み込むので，|\usepackage{askw-note}|の1行で済みます．
+%	\item \textsf{askw3.sty}：v2.11までの名前で読み込むための互換用ファイル．
+%\end{itemize}
 %\subsection{Introduction}
 % このパッケージは拡張された定理環境を提供し，またいくつかの簡単なマクロを提供するものです．本パッケージは内部で xkeyval, amsmath, amssymb, amsthm, ascmac, bxghost, iftex, etoolbox パッケージを読み込みます． v1.1ではtlarrayパッケージを要求していましたが， tlarrayパッケージの作者がDEPRECATEDにしたのに伴い本パッケージでも使用を取りやめましたので入手する必要はありません，また後述するオプション\quo{links}を有効にした場合，hyperrefパッケージ，場合によりpxjahyperパッケージを読み込みます（本オプションは廃止予定です）．
 %
-% 他のパッケージを読み込む際の順序として，hyperrefパッケージはaskw3.styより先に読み込んでください．またnewtxmathパッケージ等の数式フォントに手を加えるパッケージを読み込む場合は本パッケージの後に読み込んでください．
+% 他のパッケージを読み込む際の順序として，hyperrefパッケージはaskw.styより先に読み込んでください．またnewtxmathパッケージ等の数式フォントに手を加えるパッケージを読み込む場合は本パッケージの後に読み込んでください．
 %
 %本パッケージはドキュメントクラスが(bx)jsarticleであるドキュメントでの使用を想定しています. bxjsarticle.clsを用いている場合は\spverb|dvi=dvipdfmx, ja=standard, japaram={units}|をオプション引数に設定して使用していると想定して設計しています（もちろんLua\TeX などのdviウェアを設定する必要のないエンジンで|dvi=dvipdfmx|指定を行う必要はありません）.
 %
@@ -80,6 +97,9 @@
 %\subsubsection{links}
 %
 %\textbf{本オプションは廃止予定です！本パッケージを読む込む前にhyperrefパッケージ，pxjahyperパッケージを自身で読み込ませることを推奨します．}パッケージオプション\quo{links}を指定すると，もしhyperrefパッケージが読み込まれているならば，本パッケージが提供する枠付き定理環境についてのhyperlinkを提供します．もしhyperrefパッケージを読み込んでいない場合はhydelinks,hyperfiguresオプションでhyperrefパッケージを読み込み，同様の処理を行います．またp-\TeX 系列が実行されている場合はpxjahyperを読み込みます（plautopatch パッケージとは衝突しないはずです）．
+%
+%\subsubsection{tate}
+%縦組の文書の中で，横組の枠を作るmathpart環境を定義します．p-\TeX 系ではplextパッケージを読み込みます．
 %
 %\subsection{Surrounded theorem environment}
 %\macro{makethm}
@@ -224,6 +244,10 @@
 %
 %\macro{mkset}\cs{mkset}命令は数式環境内で\cs{mkset}\marg{arg1}\marg{arg2}のようにして集合を記述します．例えば|$\mkset{a\in A}{f(a)=0}$|で$\mkset{a\in A}{f(a)=0}$と出力します．
 %
+%\macro{spanned}\cs{spanned}命令は，生成される加群などを記述します．\cs{spanned}\marg{arg1}で$\spanned{x}$のように，\cs{spanned}\marg{arg1}\marg{arg2}で$\spanned{x}{x\in S}$のように出力します．2つめの引数は，間に空白を入れずに書いてください．以前使っていたoverloadパッケージの終端記号\cs{delimend}は，付いていてもかまいません．
+%
+%\macro{citechange}\cs{citechange}をプリアンブルに書くと，\cs{cite}がua-jecon.bstの作る短いラベルを出力するようになります．補足は\cs{cite}\marg{key}|*|\marg{note}のように書きます．
+%
 %\macro{nitem}\macro{ntimes}\macro{nplace}\cs{nitem}命令は\cs{nitem}\oarg{alph}\marg{arg}のようにして繰り返しを記述します．\meta{alph}を省略すると，"n"であると解釈されます．すなわち|\nitem{\alpha}|では$\nitem{\alpha}$となり，|\nitem[k]{\alpha}|では$\nitem[k]{\alpha}$と出力します．また１から始めるのではなく任意の値から始めたい場合，例えば$\nitem<r>[r+n]{\alpha}$を出力するには\cs{nitem} |<r>[r+n]{\alpha}|のようにします．これの類似として次のコマンド\cs{ntimes}, \cs{nplace}が用意されています．\cs{ntimes}の書式は\cs{ntimes}\marg{num}\marg{arg}で，\meta{num}には2以上の整数を，\meta{arg}には繰り返したいものを記述します．このコマンドは区切りなしに\meta{num}回の\meta{arg}を出力します．例えば|\ntimes{5}{\alpha}|で$\ntimes{5}{\alpha}$となります．また\cs{nplace}命令は\cs{nitem}においてアルファベットでなく数字を指定するもので，区切り付きで出力します．書式は\cs{nplace}\marg{num}{\marg{arg}で\meta{num}は省略できません．
 %
 %\macro{nxcell}\macro{ses}\textbf{これらのマクロはTi\textit{k}Z--cdパッケージを前提にします．} 可換図式を書く際に記述を簡単にするコマンドをいくつか用意しています．\cs{nxcell}は\cs{nxcell}\oarg{label}のように使い， Ti\textit{k}Z--cdでの\cs{arrow}[r]\&と等価です．省略可能引数\oarg{label}を指定した場合には\cs{arrow}[r,"label"]\&として働きます．ただし次のセルを何も指定しなくてもエラーを出さないように|{}|を次のセルに配置します．例えば次の例を見て下さい．
@@ -310,7 +334,7 @@
 %\subsubsection{Environment}
 %本パッケージではいくつかの環境が新しく定義されています．それを紹介しましょう．
 %
-%まずは箇条書きを与える環境で，romanitemize, circitemize, numitemize, step環境です．使用方法はenumerate環境と同じく\cs{item}を用いて箇条書きにします．そちらの使用方法を参考にしてください．使用例は次のようになります．
+%まずは箇条書きを与える環境で，romanitemize, circleitemize, numitemize, step環境です．はじめの3つは，それぞれsakura, itemizecircle, bracketitemizeという名前でも使えます．使用方法はenumerate環境と同じく\cs{item}を用いて箇条書きにします．そちらの使用方法を参考にしてください．使用例は次のようになります．
 % 
 %  romanitemize環境；
 % \begin{romanitemize}
@@ -395,16 +419,25 @@
 %  を出力します．
 %
 %
+%\subsection{askw-math}
+%よく使う作用素や集合の名前を定義します．例えば\cs{spec}で$\operatorname{Spec}$，\cs{Z}で$\mathbb{Z}$，\cs{ideal}|{p}|で$\mathfrak{p}$を出力します．一覧は実装の節を参照してください．\cs{oka}と\cs{opcat}を使うには，mathrsfsパッケージなどで\cs{mathscr}を定義しておく必要があります．ほかのパッケージや文書の命令と名前が重なったときは，後から\cs{renewcommand}で定義し直してください．
+%
+%\subsection{askw-note}
+%定理環境（defi, prop, thm, cor, lem, ex, exerなど），番号の付け方，見出しと目次の書式，著者名を設定します．hyperref, fancyhdr, tikz-cdパッケージは読み込まないので，必要に応じて先に読み込んでください．
+%
 %\StopEventually{}
-%\section{Definition of macros}
-% 以下のコードにはいまだドキュメントにまとめていない命令が多数含まれていますが，それらは開発中ということでお願いします（使用したときに不具合などあればお知らせください）．
-%     \begin{macrocode}
+%\section{\textsf{askw.sty}の実装}
+% 本体です．以下のコードには，まだ説明書にまとめていない命令も含まれています．\cs{part}や目次の定義はjsclassesのものを，定理環境の定義はamsthmパッケージのものを元にしています．
+%    \begin{macrocode}
+%<*askw>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{askw}[2026/12/22 v3.0 Personal macro collection]
 
-\RequirePackage{xkeyval}				
-\RequirePackage{amsmath,amssymb,amsthm}	%%\let\@xp\expandafter
-\RequirePackage{ascmac}				
-\RequirePackage{bxghost}				
-\RequirePackage{iftex} 
+\RequirePackage{xkeyval}
+\RequirePackage{amsmath,amssymb,amsthm} %%\let\@xp\expandafter
+\RequirePackage{ascmac}
+\RequirePackage{bxghost}
+\RequirePackage{iftex}
 \RequirePackage{etoolbox}
 
 \def\m@syu@elt{\relax}
@@ -418,18 +451,18 @@
 %%///Define error message
 %%
 
-\def\@m@syu@toosmall{\PackageError{askw3.sty}{The setenum argument must be 5 or more}\@ehd}
-\def\@m@syu@samename{\PackageError{askw3.sty}{This person is already registered}\@ehd}
-\def\@m@syu@eqvlabel{\PackageError{askw3.sty}{Use the specified argument}\@ehd}
-\def\@m@syu@nopluatexerr{\PackageError{askw3.sty}{This command in only available in LuaTeX, p-TeX}\@ehd} 
-\def\@m@syu@tateerr{\PackageError{askw3.sty}{tate option is only available for p-TeX}\@ehd} 
-\def\@m@syu@duplicateerr{\PackageError{askw3.sty}{This command can be used only once}\@ehd} 
+\def\@m@syu@toosmall{\PackageError{askw.sty}{The setenum argument must be 5 or more}\@ehd}
+\def\@m@syu@samename{\PackageError{askw.sty}{This person is already registered}\@ehd}
+\def\@m@syu@eqvlabel{\PackageError{askw.sty}{Use the specified argument}\@ehd}
+\def\@m@syu@nopluatexerr{\PackageError{askw.sty}{This command in only available in LuaTeX, p-TeX}\@ehd}
+\def\@m@syu@tateerr{\PackageError{askw.sty}{tate option is only available for p-TeX}\@ehd}
+\def\@m@syu@duplicateerr{\PackageError{askw.sty}{This command can be used only once}\@ehd}
 
-\def\m@syu@oldcommand#1{\PackageWarning{askw3.sty}{Use of \protect#1\space is not recommended.}}
-\def\@m@syu@notnamed{\PackageWarning{askw3.sty}{Person date is not registerd.}}
-\def\@m@syu@alreadytitlesetted{\PackageWarning{askw3.sty}{Title data are already setted, but I updated them.}}
-\def\m@syu@fontselected#1{\PackageInfo{askw3.sty}{Font ``\protect#1\space " is loaded.}}
-\def\m@syu@packageloaded#1{\PackageInfo{askw3.sty}{Package ``\protect#1\space " is loaded.}}
+\def\m@syu@oldcommand#1{\PackageWarning{askw.sty}{Use of \protect#1\space is not recommended.}}
+\def\@m@syu@notnamed{\PackageWarning{askw.sty}{Person date is not registerd.}}
+\def\@m@syu@alreadytitlesetted{\PackageWarning{askw.sty}{Title data are already setted, but I updated them.}}
+\def\m@syu@fontselected#1{\PackageInfo{askw.sty}{Font ``\protect#1\space " is loaded.}}
+\def\m@syu@packageloaded#1{\PackageInfo{askw.sty}{Package ``\protect#1\space " is loaded.}}
 %%
 %%///End of define error message
 %%
@@ -438,30 +471,31 @@
 %%///Define Package Option
 %%
 \def\addoption#1{
-	\@xp\newif\csname if@#1\endcsname
-	\csname @#1false\endcsname
-	\DeclareOption{#1}{\csname @#1true\endcsname}
+  \@xp\newif\csname if@#1\endcsname
+  \csname @#1false\endcsname
+  \DeclareOption{#1}{\csname @#1true\endcsname}
 }
 
 \m@syu@delete@define{\addoption}
 
 \long\def\optiondef#1{
-	\csname if@#1\endcsname
-	\@xp\@firstoftwo
-	\else
-	\@xp\@secondoftwo
-	\fi
+  \csname if@#1\endcsname
+    \@xp\@firstoftwo
+  \else
+    \@xp\@secondoftwo
+  \fi
 }
 \m@syu@delete@define{\optiondef}
 
+\addoption{tate}
 \addoption{links}
 
 \def\m@syu@addoption#1{%boolean switch
-	\@xp\newif\csname if@#1\endcsname
-	\csname @#1false\endcsname
-	\define@key{askwoption}{#1}[true]{
-		\csname @#1##1\endcsname
-	}
+  \@xp\newif\csname if@#1\endcsname
+  \csname @#1false\endcsname
+  \define@key{askwoption}{#1}[true]{
+    \csname @#1##1\endcsname
+  }
 }
 
 \m@syu@addoption{thmlinebreak}
@@ -472,177 +506,216 @@
 \m@syu@addoption{sectionmark}
 
 \newcommand{\askwoption}[1]{
-	\setkeys{askwoption}{#1}
+  \setkeys{askwoption}{#1}
 }
 
 \@onlypreamble\askwoption
 
-%Define thmnumber
+%%Define thmnumber
 \newif\if@thmnumtwo
 \newif\if@thmnumthr
 \@thmnumtwofalse
 \@thmnumthrfalse
 
 \define@key{askwoption}{thmnumber}[1]{
-	\m@syu=#1
-	\ifnum\m@syu=1
-	\@thmnumtwofalse
-	\@thmnumthrfalse
-	\else
-	\ifnum\m@syu=2
-	\@thmnumtwotrue
-	\@thmnumthrfalse
-	\else
-	\ifnum\m@syu=3
-	\@thmnumthrtrue
-	\@thmnumtwofalse
-	\fi\fi\fi
+  \m@syu=#1
+  \ifnum\m@syu=1
+    \@thmnumtwofalse
+    \@thmnumthrfalse
+    \else
+  \ifnum\m@syu=2
+    \@thmnumtwotrue
+    \@thmnumthrfalse
+    \else
+  \ifnum\m@syu=3
+    \@thmnumthrtrue
+    \@thmnumtwofalse
+  \fi\fi\fi
 }
 
-
-%---Enable option
+%%---Enable option
 \ProcessOptions
 
-%---Define Option behaived
-\optiondef{links}{
-	\@ifpackageloaded{hyperref}{
-		\ifptex
-			\RequirePackage{pxjahyper} %p-TeX以外では読み込まない
-			\m@syu@packageloaded{pxjahyper}
-		\fi
-	}{	
-		\RequirePackage[hidelinks,hyperfigures]{hyperref}
-		\m@syu@packageloaded{hyperref}
-		\ifptex
-			\RequirePackage{pxjahyper}
-			\m@syu@packageloaded{pxjahyper}
-		\fi
-	}
+%%---Define Option behaived
+%% links は廃止予定（互換のために残している）
+\optiondef{links}{%
+  \@ifpackageloaded{hyperref}{}{%
+    \RequirePackage[hidelinks,hyperfigures]{hyperref}%
+    \m@syu@packageloaded{hyperref}%
+  }%
+  \ifptex
+    \RequirePackage{pxjahyper}% p-TeX以外では読み込まない
+    \m@syu@packageloaded{pxjahyper}%
+  \fi
 }{}
 
-\@ifpackageloaded{hyperref}{
-	\def\m@syu@href{\refstepcounter{Item}\global\protected@edef\@currentHref{Item.\arabic{Item}}}
-}{\def\m@syu@href{\relax}}
+\AtEndPreamble{\if@barrenew\let\bar\overline\fi}
 
 \AtEndPreamble{
-	%%%thmnumber
-	\if@thmnumthr
-	\def\theequation{\thepart.\thesection.\arabic{equation}}
-	\m@syu@thmelt
-	\else
-	\if@thmnumtwo
-	\def\theequation{\thesection.\arabic{equation}}
-	\m@syu@thmtwoelt
-	\else
-	\def\theequation{\arabic{equation}}
-	\m@syu@thmoneelt
-	\fi\fi
-	%%%zerostart
-	\if@zerostart
-	\c@figure=\m@ne
-	\c@table=\m@ne
-	\c@footnote=\m@ne
-	\c@section=\m@ne
-	\@ifundefined{c@chapter}{}{\c@chapter=\m@ne}
-	\@ifundefined{c@part}{}{\c@part=\m@ne}
-	\def\@stpelt#1{\global \csname c@#1\endcsname -2\stepcounter {#1}}
-	\m@syu@zero@elt
-	\fi
-	%%%sectionmark
-	\if@sectionmark
-	\def\@sect#1#2#3#4#5#6[#7]#8{%
-		\if@subsectionmark
-		\@xp\let\@xp\m@syu@tempa\csname the#1\endcsname
-		\@xp\def\csname the#1\endcsname{\S~\m@syu@tempa}%
-		\else
-		\let\m@syu@tempa\thesection
-		\def\thesection{\S~\m@syu@tempa}%
-		\fi
-		\ifnum #2>\c@secnumdepth
-		\let\@svsec\@empty
-		\else
-		\refstepcounter{#1}%
-		\protected@edef\@svsec{\@seccntformat{#1}\relax}%
-		\fi
-		\@tempskipa #5\relax
-		\ifdim \@tempskipa<\z@
-		\def\@svsechd{%
-			#6{\hskip #3\relax
-				\@svsec #8}%
-			\csname #1mark\endcsname{#7}%
-			\addcontentsline{toc}{#1}{%
-				\ifnum #2>\c@secnumdepth \else
-				\protect\numberline{\csname the#1\endcsname}%
-				\fi
-				#7}}%目次にフルネームを載せるなら #8
-		\else
-		\begingroup
-		\interlinepenalty\@M
-		#6{%
-			\@hangfrom{\hskip #3\relax\@svsec}%
-			#8\@@par}%
-		\endgroup
-		\csname #1mark\endcsname{#7}%
-		\addcontentsline{toc}{#1}{%
-			\ifnum #2>\c@secnumdepth \else
-			\protect\numberline{\csname the#1\endcsname}%
-			\fi
-			#7}% 目次にフルネームを載せるならここは #8
-		\fi
-		\if@subsectionmark
-		\@xp\let\csname the#1\endcsname\m@syu@tempa
-		\let\m@syu@tempa\relax
-		\else
-		\let\thesection\m@syu@tempa
-		\let\m@syu@tempa\relax
-		\fi
-		\@xsect{#5}%
-	}
-	\fi
-	%%%dottedtoc
-	\if@dottedtoc
-	\def\l@part#1#2{%
-		\ifnum \c@tocdepth >-2
-		\addpenalty{\@secpenalty}%
-		\addvspace{2.25em \@plus\p@}%
-		\begingroup
-		\parindent\z@
-		\rightskip\@tocrmarg
-		\parfillskip-\rightskip
-		\leavevmode\headfont
-		\setlength\@lnumwidth{4\zw}%
-		\advance\leftskip\@lnumwidth 
-		\hskip-\leftskip #1\nobreak
-		\leaders\hbox{\normalfont$\m@th \mkern
-			\@dotsep mu\hbox{.}\mkern \@dotsep mu$}\hfill\nobreak
-		\hbox to\@pnumwidth{\hss#2} %%page を表示しないならコメントアウト
-		\par
-		\endgroup
-		\fi
-	}
-	\if@sectionmark
-	\def\l@section#1#2{%
-		\ifnum \c@tocdepth >\z@
-		\addpenalty{\@secpenalty}%
-		\addvspace{1.0em \@plus\jsc@mpt}%
-		\begingroup
-		\parindent1.5em
-		\rightskip\@tocrmarg
-		\parfillskip-\rightskip
-		\leavevmode\headfont
-		\setlength\@lnumwidth{\jsc@tocl@width}\advance\@lnumwidth 2ex
-		\advance\leftskip\@lnumwidth \hskip-\leftskip
-		#1\nobreak\hfil\nobreak\parindent1.5em
-		\hbox to\@pnumwidth{\hss#2}\par
-		\endgroup
-		\fi
-	}
-	\fi
-	\fi
+\@ifpackageloaded{hyperref}{
+  \def\m@syu@href{\refstepcounter{Item}\global\protected@edef\@currentHref{Item.\arabic{Item}}}
+}{\def\m@syu@href{\relax}}
+}
+
+\optiondef{tate}{%
+  \ifptex
+    \RequirePackage{plext}
+    \m@syu@packageloaded{plext}
+    \newenvironment{mathpart}{%
+      \begin{screen}%
+        \begin{minipage}<z>{.9\textwidth}\parindent=1zw
+    }{%
+        \end{minipage}%
+      \end{screen}%
+      \hspace*{2zh}%
+    }
+  \else
+    %\@m@syu@tateerr
+    \newenvironment{mathpart}{%
+      \begin{screen}%
+        \begin{minipage}<z>{.9\textwidth}\parindent=1em
+        }{%
+        \end{minipage}%
+      \end{screen}%
+      \hspace*{2ex}%
+    }
+  \fi
+  \AtEndPreamble{%
+    \def\m@syu@mytitle#1{%
+      \ifm@syu@setmytitle
+      \else\setkeys[m@syu]{setmytitle}{}%
+      \fi
+      \begin{titlepage}
+        \vspace*{10mm}
+        \noindent{\fontsize{30pt}{48pt}\bfseries #1}
+        \vfill
+        \begin{flushright}
+          {\bfseries\huge \m@syu@author\quad\m@syu@date}
+        \end{flushright}
+      \end{titlepage}
+    }
+  }
+}{}
+
+\AtEndPreamble{
+  %%%thmnumber
+  \if@thmnumthr
+    \def\theequation{\thepart.\thesection.\arabic{equation}}
+    \m@syu@thmelt
+  \else
+    \if@thmnumtwo
+      \def\theequation{\thesection.\arabic{equation}}
+      \m@syu@thmtwoelt
+    \else
+      \def\theequation{\arabic{equation}}
+      \m@syu@thmoneelt
+  \fi\fi
+  %%%zerostart
+  \if@zerostart
+    \c@figure=\m@ne
+    \c@table=\m@ne
+    \c@footnote=\m@ne
+    \c@section=\m@ne
+    \@ifundefined{c@chapter}{}{\c@chapter=\m@ne}
+    \@ifundefined{c@part}{}{\c@part=\m@ne}
+    \def\@stpelt#1{\global \csname c@#1\endcsname -2\stepcounter {#1}}
+    \m@syu@zero@elt
+  \fi
+  %%%sectionmark
+  \if@sectionmark
+    \def\@sect#1#2#3#4#5#6[#7]#8{%
+      \if@subsectionmark
+        \@xp\let\@xp\m@syu@tempa\csname the#1\endcsname
+        \@xp\def\csname the#1\endcsname{\S~\m@syu@tempa}%
+      \else
+        \let\m@syu@tempa\thesection
+        \def\thesection{\S~\m@syu@tempa}%
+      \fi
+      \ifnum #2>\c@secnumdepth
+        \let\@svsec\@empty
+      \else
+        \refstepcounter{#1}%
+        \protected@edef\@svsec{\@seccntformat{#1}\relax}%
+      \fi
+      \@tempskipa #5\relax
+      \ifdim \@tempskipa<\z@
+        \def\@svsechd{%
+        #6{\hskip #3\relax
+          \@svsec #8}%
+        \csname #1mark\endcsname{#7}%
+        \addcontentsline{toc}{#1}{%
+        \ifnum #2>\c@secnumdepth \else
+          \protect\numberline{\csname the#1\endcsname}%
+        \fi
+        #7}}%目次にフルネームを載せるなら #8
+      \else
+        \begingroup
+          \interlinepenalty\@M
+          #6{%
+          \@hangfrom{\hskip #3\relax\@svsec}%
+          #8\@@par}%
+        \endgroup
+        \csname #1mark\endcsname{#7}%
+        \addcontentsline{toc}{#1}{%
+          \ifnum #2>\c@secnumdepth \else
+            \protect\numberline{\csname the#1\endcsname}%
+          \fi
+        #7}% 目次にフルネームを載せるならここは #8
+      \fi
+      \if@subsectionmark
+        \@xp\let\csname the#1\endcsname\m@syu@tempa
+        \let\m@syu@tempa\relax
+      \else
+        \let\thesection\m@syu@tempa
+        \let\m@syu@tempa\relax
+      \fi
+      \@xsect{#5}%
+    }
+  \fi
+  %%%dottedtoc
+  \if@dottedtoc
+    \def\l@part#1#2{%
+      \ifnum \c@tocdepth >-2
+        \addpenalty{\@secpenalty}%
+        \addvspace{2.25em \@plus\p@}%
+        \begingroup
+          \parindent\z@
+          \rightskip\@tocrmarg
+          \parfillskip-\rightskip
+          \leavevmode\headfont
+          \setlength\@lnumwidth{4\zw}%
+          \advance\leftskip\@lnumwidth
+          \hskip-\leftskip #1\nobreak
+          \leaders\hbox{\normalfont$\m@th \mkern
+            \@dotsep mu\hbox{.}\mkern \@dotsep mu$}\hfill\nobreak
+          \hbox to\@pnumwidth{\hss#2} %%page を表示しないならコメントアウト
+          \par
+        \endgroup
+      \fi
+    }
+    \if@sectionmark
+      \def\l@section#1#2{%
+        \ifnum \c@tocdepth >\z@
+          \addpenalty{\@secpenalty}%
+          \addvspace{1.0em \@plus\jsc@mpt}%
+          \begingroup
+            \parindent1.5em
+            \rightskip\@tocrmarg
+            \parfillskip-\rightskip
+            \leavevmode\headfont
+            \setlength\@lnumwidth{\jsc@tocl@width}\advance\@lnumwidth 2ex
+            \advance\leftskip\@lnumwidth \hskip-\leftskip
+            #1\nobreak\hfil\nobreak\parindent1.5em
+            \hbox to\@pnumwidth{\hss#2}\par
+          \endgroup
+        \fi
+      }
+    \fi
+  \fi
 }
 %%///End of Define Package option
 %%
-%---Make new counter,length
+%%---Make new counter,length
 \newcount\m@syu
 \newcount\m@syu@
 \newcount\m@syu@@
@@ -650,12 +723,12 @@
 \newcount\m@syu@name
 \newcount\m@syu@sort@length
 \newcount\c@m@syu@eqv
+\newcount\c@m@syu@cite
+\newcount\c@m@syu@cite@
+
 \newlength\m@syu@length
 \newlength\m@syu@length@
 \newlength\m@syu@length@@
-\newlength\masyulengtha
-\newlength\masyulengthb
-\newlength\masyulengthc
 
 \m@syu@name=\z@
 \c@m@syu@eqv=\z@
@@ -666,908 +739,1319 @@
 
 \newcommand{\thmnotefontchange}[1]{\gdef\m@syu@thm@notefont{#1}}
 
-
 \def\m@syu@punct{\relax}
 
 \def\makethm@star#1#2{%
-	\newenvironment{#1}[1][]{%
-		\begin{itembox}[l]{#2\m@syu@thmlabel{##1}}
-		}{\end{itembox}}%
+  \newenvironment{#1}[1][]{%
+    \begin{itembox}[l]{#2\m@syu@thmlabel{##1}}
+    }{\end{itembox}}%
 }
 
 \def\makethm@nonstar#1{%
-	\let\@tempa\relax
-	\def\@tempa{\@oparg{\makethm@{#1}}[]}%
-	\@tempa
+  \let\@tempa\relax
+  \def\@tempa{\@oparg{\makethm@{#1}}[]}%
+  \@tempa
 }
 
 \def\makethm@#1[#2]#3{%
-	\ifx\relax#2\relax
-	\@ifundefined{c@#1}{%
-		\newcounter{#1}%
-		\g@addto@macro\m@syu@thmelt{%
-			\@xp\def\csname the#1\endcsname{\thepart.\arabic{section}.\arabic{#1}}%
-			\@addtoreset{#1}{section}}%
-		\g@addto@macro\m@syu@thmtwoelt{%
-			\@xp\def\csname the#1\endcsname{\arabic{section}.\arabic{#1}}%
-			\@addtoreset{#1}{section}}%
-		\g@addto@macro\m@syu@thmoneelt{%
-			\@xp\def\csname the#1\endcsname{\arabic{#1}}%
-			\@addtoreset{#1}{section}}%
-		\g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
-		\newenvironment{#1}[1][]{%
-			\addtocounter{#1}{1}%
-			\protected@edef\@currentlabel{#3\csname the#1\endcsname}%
-			\begin{itembox}[l]{%
-				#3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}\m@syu@href}%
-			}{\end{itembox}}%
-	}{%
-		\PackageError{askw.sty}{'#1' environment is already defined}\@eha
-	}%
-	\else
-	\@ifundefined{c@#2}{\@nocounterr{#2}%
-	}{%
-		\newenvironment{#1}[1][]{%
-			\addtocounter{#2}{1}%
-			\protected@edef\@currentlabel{#3\csname the#2\endcsname}%
-			\begin{itembox}[l]{%
-				#3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}\m@syu@href}%
-			}{\end{itembox}}%
-	}%
-	\fi
+  \ifx\relax#2\relax
+    \@ifundefined{c@#1}{%
+    \newcounter{#1}%
+    \g@addto@macro\m@syu@thmelt{%
+      \@xp\def\csname the#1\endcsname{\thepart.\thesection.\arabic{#1}}%
+      \@addtoreset{#1}{section}}%
+    \g@addto@macro\m@syu@thmtwoelt{%
+      \@xp\def\csname the#1\endcsname{\thesection.\arabic{#1}}%
+      \@addtoreset{#1}{section}}%
+    \g@addto@macro\m@syu@thmoneelt{%
+      \@xp\def\csname the#1\endcsname{\arabic{#1}}%
+      \@addtoreset{#1}{section}}%
+    \g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
+    \newenvironment{#1}[1][]{%
+      \addtocounter{#1}{1}%
+      \protected@edef\@currentlabel{#3\csname the#1\endcsname}%
+      \begin{itembox}[l]{%
+        #3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}%
+        \m@syu@href}%
+
+      }{\end{itembox}}%
+    }{%
+    \PackageError{askw.sty}{'#1' environment is already defined}\@eha
+    }%
+  \else
+    \@ifundefined{c@#2}{\@nocounterr{#2}%
+    }{%
+    \newenvironment{#1}[1][]{%
+      \addtocounter{#2}{1}%
+      \protected@edef\@currentlabel{#3\csname the#2\endcsname}%
+      \begin{itembox}[l]{%
+          #3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}%
+          \m@syu@href}%
+        }{\end{itembox}}%
+    }%
+  \fi
 }
 
 \def\m@syu@thm@notefont{\fontseries\mddefault\upshape}
 
 \def\thmhead@plain#1#2#3{%
-	\m@syu@href
-	\thmname{#1}\thmnumber{\@ifnotempty{#1}{ }\@upn{#2}}%
-	\thm@notefont{\m@syu@thm@notefont}%
-	\thmnote{ {\the\thm@notefont(#3)}}%
+  \thmname{#1}\thmnumber{\@ifnotempty{#1}{ }\@upn{#2}}%
+  \thm@notefont{\m@syu@thm@notefont}%
+  \thmnote{ {\the\thm@notefont(#3)}}%
 }
 
 \def\@xthm#1#2[#3]{%
-	\ifx\relax#3\relax
-	\newcounter{#1}%
-	\else
-	\newcounter{#1}[#3]%
-	\@xp\xdef\csname the#1\endcsname{\@xp\@nx\csname the#3\endcsname
-		\@thmcountersep\@thmcounter{#1}}%
-	\fi
-	\g@addto@macro\m@syu@thmelt{%
-		\@xp\def\csname the#1\endcsname{\thepart.\thesection.\arabic{#1}}%
-		\@addtoreset{#1}{section}}%
-	\g@addto@macro\m@syu@thmtwoelt{%
-		\@xp\def\csname the#1\endcsname{\thesection.\arabic{#1}}%
-		\@addtoreset{#1}{section}}%
-	\g@addto@macro\m@syu@thmoneelt{%
-		\@xp\def\csname the#1\endcsname{\arabic{#1}}%
-		\@addtoreset{#1}{section}}%
-	\g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
-	\toks@{#2}%
-	\@xp\xdef\csname#1\endcsname{%
-		\@nx\@thm{%
-			\let\@nx\thm@swap
-			\if S\thm@swap\@nx\@firstoftwo\else\@nx\@gobble\fi
-			\@xp\@nx\csname th@\the\thm@style\endcsname}%
-		{#1}{\the\toks@}}%
+  \ifx\relax#3\relax
+    \newcounter{#1}%
+  \else
+    \newcounter{#1}[#3]%
+    \@xp\xdef\csname the#1\endcsname{\@xp\@nx\csname the#3\endcsname
+    \@thmcountersep\@thmcounter{#1}}%
+  \fi
+  \g@addto@macro\m@syu@thmelt{%
+    \@xp\def\csname the#1\endcsname{\thepart.\thesection.\arabic{#1}}%
+    \@addtoreset{#1}{section}}%
+  \g@addto@macro\m@syu@thmtwoelt{%
+    \@xp\def\csname the#1\endcsname{\thesection.\arabic{#1}}%
+    \@addtoreset{#1}{section}}%
+  \g@addto@macro\m@syu@thmoneelt{%
+    \@xp\def\csname the#1\endcsname{\arabic{#1}}%
+    \@addtoreset{#1}{section}}%
+  \g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
+  \toks@{#2}%
+  \@xp\xdef\csname#1\endcsname{%
+    \@nx\@thm{%
+      \let\@nx\thm@swap
+      \if S\thm@swap\@nx\@firstoftwo\else\@nx\@gobble\fi
+      \@xp\@nx\csname th@\the\thm@style\endcsname}%
+    {#1}{\the\toks@}}%
 }
 
 \def\m@syu@thmlabel#1{%
-	\def\m@syu@thm@{#1}%
-	\ifx\m@syu@thm@\empty
-	\relax
-	\else
-	%\nobreakspace(#1)
-	（#1）%Zenkaku
-	\fi
+  \def\m@syu@thm@{#1}%
+  \ifx\m@syu@thm@\empty
+    \relax
+  \else
+    \ifptex
+      （#1）%Zenkaku
+    \else
+      \nobreakspace(#1)
+    \fi
+  \fi
 }
 
 \newcommand{\thmnumonly}[1]{%
-	\g@addto@macro\m@syu@thmelt{%
-		\@xp\def\csname the#1\endcsname{\arabic{#1}}%
-	}%
-	\g@addto@macro\m@syu@thmtwoelt{%
-		\@xp\def\csname the#1\endcsname{\arabic{#1}}%
-	}%
-	\g@addto@macro\m@syu@thmoneelt{%
-		\@xp\def\csname the#1\endcsname{\arabic{#1}}%
-	}%
+  \g@addto@macro\m@syu@thmelt{%
+    \@xp\def\csname the#1\endcsname{\arabic{#1}.}%
+  }%
+  \g@addto@macro\m@syu@thmtwoelt{%
+    \@xp\def\csname the#1\endcsname{\arabic{#1}}%
+  }%
+  \g@addto@macro\m@syu@thmoneelt{%
+    \@xp\def\csname the#1\endcsname{\arabic{#1}}%
+  }%
 }
 
 \@onlypreamble{\thmnumonly}
 
 \AtEndPreamble{%
-	\def\@begintheorem#1#2[#3]{%
-		\deferred@thm@head{%
-			\the\thm@headfont\thm@indent
-			\@ifempty{#1}{\let\thmname\@gobble}{\let\thmname\@iden}%
-			\@ifempty{#2}{\let\thmnumber\@gobble}{\let\thmnumber\@iden}%
-			\@ifempty{#3}{\let\thmnote\@gobble}{\let\thmnote\@iden}%
-			\thm@swap\swappedhead
-			\thmhead{#1}{#2}{#3}%
-			\the\thm@headpunct\thmheadnl\hskip\thm@headsep}%
-		\global\protected@edef\@currentlabel{#1#2}%
-		\if@thmlinebreak\quad\par\fi}%
+  \def\@begintheorem#1#2[#3]{%
+    \deferred@thm@head{%
+      \the\thm@headfont\thm@indent
+      \@ifempty{#1}{\let\thmname\@gobble}{\let\thmname\@iden}%
+      \@ifempty{#2}{\let\thmnumber\@gobble}{\let\thmnumber\@iden}%
+      \@ifempty{#3}{\let\thmnote\@gobble}{\let\thmnote\@iden}%
+      \thm@swap\swappedhead
+      \thmhead{#1}{#2}{#3}%
+      \the\thm@headpunct\thmheadnl\hskip\thm@headsep}%
+    \global\protected@edef\@currentlabel{#1#2}%
+    \if@thmlinebreak\quad\par\fi}%
 }
 
 \renewenvironment{proof}[1][\proofname]{%
-	\pushQED{\qed}%
-	\normalfont \topsep6\p@\@plus6\p@\relax
-	\trivlist
-	%\interlinepenalty\@M
-	\@itempenalty\@M 
-	\item[\hskip\labelsep
-	\itshape
-	#1\@addpunct{\m@syu@afterpunct}]\quad
-	\if@thmlinebreak
-	\@xp\@firstoftwo
-	\else
-	\@xp\@secondoftwo
-	\fi
-	{\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
-	}{\popQED\endtrivlist\@endpefalse}
-	
-	\newif\if@m@syu@eng
-	\@m@syu@engfalse
-	
-	\def\m@syu@afterpunct{%
-		\if@m@syu@eng
-		.
-		\else
-		\textbf{．}
-		\fi
-	}
-	
-	\newenvironment{answer}[1][\textbf{解答}]{%
-		\let\m@syu@qed\qedsymbol
-		\def\qedsymbol{(解答終)}%
-		\def\proofname@{#1}%
-		\pushQED{\qed}%
-		\normalfont \topsep6\p@\@plus6\p@\relax
-		\trivlist
-		\interlinepenalty\@M
-		\@itempenalty\@M 
-		\item[\hskip\labelsep
-		\itshape
-		#1\@addpunct{．}]\quad
-		\if@thmlinebreak
-		\@xp\@firstoftwo
-		\else
-		\@xp\@secondoftwo
-		\fi
-		{\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
-		}{%
-			\popQED\endtrivlist\@endpefalse
-			\let\qedsymbol\m@syu@qed
-		}
-		
-		%%
-		%%///End of define theorem environment
-		%%
-		%---Rewrite \part 
-		%%% \partの書き換えにより,本来の\part[<text>]{<text>}は\part[<text>][]{<text>}で得られるようになる.
-		
-		\def\part{%
-			\if@noskipsec \leavevmode \fi
-			\par
-			\addvspace{4ex}%
-			\if@english \@afterindentfalse \else \@afterindenttrue \fi
-			\secdef\m@syu@part\m@syu@spart %\part{X}-> \m@syu@part[X]{X}
-		}
-		
-		\def\m@syu@part{%
-			\def\m@syu@finalrun{\m@syu@part@}%
-			\@ifnextchar[{\m@syu@get@one}{%
-				\def\m@syu@label@one{\empty}%
-				\def\m@syu@label@two{\empty}%
-				\m@syu@finalrun}%
-		}
-		
-		\def\m@syu@part@{%
-			\@xp\ifx\m@syu@label@two\empty
-			\def\m@syu@part@eng{\m@syu@label@one}%
-			\else
-			\def\m@syu@part@eng{\m@syu@label@two}%
-			\fi
-			\@part[\m@syu@part@eng]%
-		}
-		
-		\def\@part[#1]#2{%
-			\@xp\ifx\m@syu@label@two\empty %if \part{text} or \part[text]{text}
-			\def\m@syu@parttoc{#2}%
-			\else
-			\def\m@syu@parttoc{\m@syu@label@one}%
-			\fi   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-			\ifx\m@syu@label@two\empty %if \part[text][]{text}
-			\def\m@syu@part@chka{\relax}%
-			\def\m@syu@part@chkb{\relax}%
-			\else                      %if \part[text]{text} ,\part[X][Y]{Z}
-			\def\m@syu@part@chka{#1}%
-			\def\m@syu@part@chkb{#2}%
-			\fi
-			\def\m@syu@part@tempa{#2}%
-			\ifx\m@syu@label@one\m@syu@part@tempa %if \part{text}
-			\@xp\ifx\m@syu@label@two\empty
-			\def\m@syu@part@chka{\relax}%
-			\def\m@syu@part@chkb{\relax}%
-			\else\fi
-			\else\fi
-			\ifx\m@syu@part@chka\m@syu@part@chkb
-			\else\newpage\thispagestyle{plain}%
-			\fi
-			\ifnum \c@secnumdepth>\m@ne
-			\refstepcounter{part}%
-			\ifx\m@syu@partchanged\relax
-			\else\refstepcounter{m@syu@part}%
-			\fi
-			\addcontentsline{toc}{part}{%
-				\prepartname\thepart\postpartname\hspace{1em}\m@syu@parttoc}{}%
-			\else
-			\addcontentsline{toc}{part}{#2}{}%
-			\fi
-			\markboth{\prepartname\thepart\postpartname\hspace{1em}\m@syu@parttoc}{}%
-			{\parindent\z@
-				\raggedright
-				\interlinepenalty \@M
-				\normalfont
-				\ifnum \c@secnumdepth >\m@ne
-				\ifx\m@syu@part@chka\m@syu@part@chkb
-				\Large\headfont\prepartname\thepart\postpartname
-				\par\nobreak
-				\huge \headfont #2
-				\else 
-				\setlength{\m@syu@length}{\textwidth}%
-				\settowidth{\m@syu@length@}{\huge\hspace*{.5em}\headfont\prepartname\thepart\postpartname}%
-				\addtolength{\m@syu@length}{-\m@syu@length@}%
-				\settowidth{\m@syu@length@}{\huge\headfont #2}%
-				\addtolength{\m@syu@length}{-\m@syu@length@}% 
-				\addtolength{\m@syu@length}{-1em}% part左の柱のぶん
-				\begin{tabular}{@{\vrule width 2pt}c}%
-					\huge\hspace*{.5em}\headfont\prepartname\thepart\postpartname\hspace{\m@syu@length}\huge \headfont #2\\[10pt]%
-					\setlength{\m@syu@length}{\textwidth}%
-					\settowidth{\m@syu@length@}{\Large---\textsl{#1}}%
-					\addtolength{\m@syu@length}{-\m@syu@length@}%
-					\addtolength{\m@syu@length}{-1em}%
-					\hspace{\m@syu@length}\Large---\textsl{#1}\\
-					\noalign{\hrule width \textwidth height 2pt}%
-				\end{tabular}
-				\fi
-				\fi
-				\markboth{\prepartname\thepart\postpartname\hspace{1em}#2}{}\par}%
-			\nobreak
-			\vskip 3ex
-			\@afterheading
-		}
-		
-		\def\m@syu@spart#1{%
-			{%
-				\parindent \z@ \raggedright
-				\interlinepenalty \@M
-				\normalfont
-				\huge \headfont #1\par}%
-			\markboth{#1}{#1}%
-			\nobreak
-			\vskip 3ex
-			\@afterheading
-		}
-		%---Internal definition (only use in this package)
-		
-		\def\equiv@label{%
-			\m@syu=\@ne\relax
-			\def\item{%
-				\ifnum\m@syu@@=\@enumdepth
-				\ifnum \m@syu>\@ne\relax
-				\par\noindent
-				\fi
-				\bgroup\interlinepenalty\@M			
-				\ifnum \m@syu=\@ne\relax
-				\mbox{($\Longrightarrow$)}%
-				\else
-				\mbox{($\Longleftarrow$)}%
-				\fi
-				\global\advance\m@syu\@ne\relax\\\quad\egroup
-				\else
-				\m@syu@eqv@item
-				\fi
-			}%
-		}
-		
-		\def\equiv@label@roman{\romannumeral}
-		\def\equiv@label@Roman{\@xp\@Roman}
-		\def\equiv@label@arabic{\relax}
-		\def\equiv@label@alph{\@xp\@alph}
-		\def\equiv@label@Alph{\@xp\@Alph}
-		\def\equiv@label@kanzi{\kansuji}
-		
-		\def\equiv@temp{\romannumeral}
-		
-		\def\m@syu@eqv@parametorcheck#1{\@m@syu@eqv@parametorcheck#1->->\@nil}
-		\def\@m@syu@eqv@parametorcheck#1->#2->#3\@nil{
-			\def\m@syu@eqv@firstparam{#1}
-			\def\m@syu@eqv@secondparam{#2}
-		}
-		
-		\def\equiv@label@{%
-			\m@syu=\@ne\relax
-			\renewcommand{\item}[1][0]{%
-				\ifnum \@enumdepth=\m@syu@@\relax
-				\ifnum \m@syu>\@ne\relax
-				\par\noindent
-				\fi
-				\m@syu@eqv@parametorcheck{##1}\relax
-				\ifx\m@syu@eqv@secondparam\empty
-				\ifnum \m@syu@eqv@firstparam=\z@\relax
-				\m@syu@=\m@syu\relax
-				\global\advance\m@syu@\@ne\relax
-				\else
-				\m@syu=\m@syu@eqv@firstparam\relax
-				\m@syu@=\m@syu\relax
-				\global\advance\m@syu@\@ne\relax
-				\fi
-				\else
-				\m@syu=\m@syu@eqv@firstparam\relax
-				\m@syu@=\m@syu@eqv@secondparam\relax
-				\fi
-				\bgroup\interlinepenalty\@M
-				\ifnum \m@syu=\c@m@syu@eqv\relax
-				\mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\@ne)}%
-				\else
-				\mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\m@syu@)}%
-				\fi
-				\global\advance\m@syu\@ne\relax\\\quad\egroup
-				\else
-				\m@syu@eqv@item
-				\fi
-			}%
-		}
-		
-		\def\namelabel@push#1#2#3{%
-			\ifnum\m@syu@name=\z@
-			\def\m@syu@named{\relax}%
-			\global\advance\m@syu@name\@ne
-			\@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
-			\@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
-			\@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
-			\else
-			\def\m@syu@namelabelchk{#1}%
-			\global\advance\m@syu@name\@ne
-			\m@syu=\@ne
-			\@whilenum\m@syu<\m@syu@name
-			\do{%
-				\@xp\ifx\csname m@syu@name@\the\m@syu\endcsname\m@syu@namelabelchk
-				\@m@syu@samename
-				\fi
-				\global\advance\m@syu\@ne
-			}%
-			\@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
-			\@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
-			\@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
-			\fi				
-		}
-		
-		\def\namelabel@#1#2#3{%
-			\namelabel@push{#1}{#2}{#3}%
-			\footnotetext{#1,#2-#3}%
-		}
-		
-		\def\namelabel@@#1#2#3{%
-			\namelabel@push{#1}{#2}{#3}%
-			\footnote{#1,#2-#3}%
-		}
-		
-		\def\m@syu@finalrun{\relax}
-		
-		\def\m@syu@get@one[#1]{%
-			\def\m@syu@label@one{#1}%
-			\@ifnextchar[{\m@syu@get@two}{%
-				\def\m@syu@label@two{\empty}%
-				\m@syu@finalrun
-			}%
-		}
-		
-		\def\m@syu@get@two[#1]{%
-			\def\m@syu@label@two{#1}%
-			\m@syu@finalrun
-		}
-		
-		\AtEndPreamble{\if@barrenew\let\bar\overline\fi}
-		
-		%%
-		%%///Define command which used preamble
-		\newcommand{\setenumdepth}[1]{%
-			\ifnum #1<5 \@m@syu@toosmall
-			\else
-			\m@syu=#1\relax
-			\def\list##1##2{%
-				\ifnum \@listdepth >\m@syu
-				\@toodeep
-				\else
-				\global\advance\@listdepth\@ne
-				\fi
-				\rightmargin\z@
-				\listparindent\z@
-				\itemindent\z@
-				\csname @list\romannumeral\the\@listdepth\endcsname
-				\def\@itemlabel{##1}%
-				\let\makelabel\@mklab
-				\@nmbrlistfalse
-				##2\relax
-				\@trivlist
-				\parskip\parsep
-				\parindent\listparindent
-				\advance\linewidth -\rightmargin
-				\advance\linewidth -\leftmargin 
-				\advance\@totalleftmargin \leftmargin
-				\parshape \@ne \@totalleftmargin \linewidth
-				\ignorespaces
-			}
-			\m@syu=\thr@@\relax
-			\@whilenum \m@syu<#1 \relax                     
-			\do{\@definecounter{enum\romannumeral\the\m@syu}%
-				\advance\m@syu\@ne}%
-			\@definecounter{enum\romannumeral\the\m@syu}%
-			\def\enumerate{%
-				\ifnum \@enumdepth >#1 \@toodeep\else
-				\advance\@enumdepth \@ne
-				\edef\@enumctr{enum\romannumeral\the\@enumdepth}\fi
-				\@ifnextchar[{\@@enum@}{\@enum@}}%
-			\fi
-		}
-		
-		\newcommand{\myheader}[1]{%
-			\pagestyle{fancy}%
-			\def\sectionmark##1{\markright{%
-					\ifnum \c@secnumdepth >\z@ \thesection \hskip1\zw\fi
-					##1}}%
-			\lhead{\nouppercase{\leftmark}}%
-			\chead{#1}%
-			\rhead{\nouppercase{\rightmark}}%
-			\fancyfoot[C]{\thepage}%
-		}
-		
-		\newif\ifm@syu@setmytitle
-		\m@syu@setmytitlefalse
-		
-		\define@key[m@syu]{setmytitle}{author}[Jone Doe]{\def\m@syu@author{#1}}
-		\define@key[m@syu]{setmytitle}{date}[\today]{\def\m@syu@date{#1}}
-		\define@key[m@syu]{setmytitle}{none}[\relax]{
-			\ifx#1\relax
-			\else
-			\DeclareRobustCommand{\m@syu@date}{}
-			\DeclareRobustCommand{\m@syu@author}{}
-			\fi
-		}
-		
-		\presetkeys[m@syu]{setmytitle}{author,date}{}
-		
-		\newcommand{\setmytitle}[1]{%
-			\ifm@syu@setmytitle
-			\@m@syu@alreadytitlesetted
-			\fi
-			\setkeys[m@syu]{setmytitle}{#1}%
-			\m@syu@setmytitletrue	
-		}
-		
-		\newcommand{\mytitle}{\@ifnextchar[{\setmytitle@sec}{\m@syu@mytitle}}
-		\def\setmytitle@sec[#1]{%
-			\ifm@syu@setmytitle
-			\@m@syu@alreadytitlesetted
-			\fi
-			\setkeys[m@syu]{setmytitle}{#1}%
-			\m@syu@setmytitletrue	
-			\m@syu@mytitle
-		}
-		
-		\AtEndPreamble{%
-			\@ifpackageloaded{fancyhdr}{%
-				\def\m@syu@mytitle#1{%
-					\ifm@syu@setmytitle
-					\else\setkeys[m@syu]{setmytitle}{}%
-					\fi
-					\title{#1}\author{\m@syu@author}\date{\m@syu@date}%
-					\maketitle
-					\myheader{#1}%
-					\thispagestyle{empty}%
-					\c@page=\z@
-				}%
-			}{%
-				\def\m@syu@mytitle#1{%
-					\ifm@syu@setmytitle
-					\else\setkeys[m@syu]{setmytitle}{}%
-					\fi
-					\title{#1}\author{\m@syu@author}\date{\m@syu@date}%
-					\maketitle
-					\c@page=\z@
-				}%
-			}%
-		}%
-		
-		
-		%%
-		%%///End of defining about command which used preamble
-		%%
-		%---About consecutive number
-		\let\m@syu@partchanged\relax
-		\newcounter{m@syu@part}
-		\newcommand{\thepartchange}[1][Alph]{%
-			\setcounter{m@syu@part}{0}%
-			\def\m@syu@partchanged{changed}%
-			\let\m@syu@orig@thepart=\thepart
-			\newcount\m@syu@part@save
-			\m@syu@part@save=\c@part
-			\@xp\let\@xp\partchange@temp\csname equiv@label@#1\endcsname\relax
-			\ifx\partchange@temp\equiv@label@roman
-			\else
-			\ifx\partchange@temp\equiv@label@Roman
-			\else
-			\ifx\partchange@temp\equiv@label@kanzi
-			\else
-			\ifx\partchange@temp\equiv@label@arabic
-			\else
-			\ifx\partchange@temp\equiv@label@Alph
-			\else
-			\ifx\partchange@temp\equiv@label@alph
-			\else
-			\m@syu@eqvlabel %Error message
-			\fi\fi\fi\fi\fi\fi
-			\gdef\thepart{\partchange@temp\the\c@m@syu@part}%
-		}
-		\newcommand{\thepartchangefinish}{%
-			\let\m@syu@partchanged\relax
-			\let\thepart\m@syu@orig@thepart
-			\c@part=\m@syu@part@save
-		}
-		%%///Define command which used article
-		%---To simplify input
-		%%%%General math command
-		\newcommand{\mkset}[2]{\left\{#1\mathrel{}\middle|\mathrel{}#2\right\}}
-		
-		\newcommand{\nitem}{\@ifnextchar<{\@nitem@}{\def\nitem@temp{1}\@nitem}}
-		
-		\def\@nitem@<#1>{%
-			\def\nitem@temp{#1}%
-			\@nitem}
-		
-		\newcommand{\@nitem}[2][n]{#2_\nitem@temp,\dots,#2_{#1}}
-		
-		\newcommand{\nplace}[2]{%
-			\ifnum #1>\z@ \relax
-			\m@syu=\@ne\relax
-			\@whilenum\m@syu<#1\relax
-			\do{{#2}_{\the\m@syu},\advance\m@syu\@ne\relax}%
-			{#2}_{#1}%
-			\fi
-		}
-		
-		\newcommand{\ntimes}[2]{%
-			\m@syu=\@ne\relax
-			\@whilenum\m@syu<#1\relax
-			\do{#2\relax\advance\m@syu\@ne}%
-			#2
-		}
-		
-		\newcommand{\spanned}{\@ifnextchar[{\m@syu@spanned@}{\m@syu@spanned@@}}
-		\newcommand{\m@syu@spanned@}[2][]{\left\langle #2\mathrel{}\middle|\mathrel{}#1\right\rangle}
-		\newcommand{\m@syu@spanned@@}[1]{\left\langle #1\right\rangle}
-		
-		\newcommand{\ithone}[1][i]{\mathop{\vphantom=\hat{1}}\limits^{\scriptscriptstyle{#1}}}
-		
-		\newcommand{\ses}{%
-			\def\m@syu@finalrun{\ses@making}%
-			\@ifnextchar[{\m@syu@get@one}{%
-				\def\m@syu@label@one{\empty}%
-				\def\m@syu@label@two{\empty}%
-				\m@syu@finalrun}%
-		}
-		
-		\def\ses@making#1#2#3{%
-			\begin{tikzcd}%
-				0
-				\arrow[r]\pgfmatrixnextcell#1\arrow[r,"\m@syu@label@one"]
-				\pgfmatrixnextcell#2\arrow[r,"\m@syu@label@two"]
-				\pgfmatrixnextcell#3\arrow[r]\pgfmatrixnextcell
-				0
-			\end{tikzcd}%
-		}
-		
-		\newcommand{\nxcell}{\@ifnextchar[{\nxcell@label}{\nxcell@nolabel}}
-		
-		\def\nxcell@label[#1]{{}\arrow[r,"#1"]\pgfmatrixnextcell{}}
-		\def\nxcell@nolabel{{}\arrow[r]\pgfmatrixnextcell{}}
-		
-		\newcommand{\darrow}{\@ifnextchar[{\darrow@label}{\darrow@nolabel}}
-		
-		\def\darrow@label[#1]{{}\arrow[d,"#1"]}
-		\def\darrow@nolabel{{}\arrow[d]}
-		%---Addition function 
-		
-		\newcommand{\quo}[1]{``#1''}
-		\newcommand{\uml}[1]{\"#1}
-		
-		\newcommand{\addtoreset}[2]{\@addtoreset{#1}{#2}}
-		
-		\newcommand{\romannum}[1]{%
-			\m@syu=#1\relax
-			\textrm{(\romannumeral\the\m@syu)}}
-		
-		\newcommand{\mif}[4]{%Zenkaku
-			\begin{cases}
-				#1&（#2\text{のとき．}）\\
-				#3&（#4\text{のとき．}）
-			\end{cases}%
-		}
-		
-		\newcommand{\reitem}[1]{%
-			\@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-			{\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-				(#1{\the\m@syu})%
-			}%
-		}
-		
-		\newcommand{\symlist}[2]{%
-			#1
-			\setlength{\m@syu@length}{3cm}%
-			\settowidth{\m@syu@length@}{\mbox{#1}}%
-			\addtolength{\m@syu@length}{-\m@syu@length@}%
-			\leaders\hbox{\normalfont$\m@th \mkern%
-				\@dotsep mu\hbox{.}\mkern \@dotsep mu$}\hskip\m@syu@length
-			#2\par
-		}
-		
-		\newcommand{\namelabel}{\@ifstar{\namelabel@}{\namelabel@@}}
-		\newcommand{\phantomnamelabel}[3]{\namelabel@push{#1}{#2}{#3}}
-		\newcommand{\hnamelabel}[4][\m@syu@name@nooption]{%
-			\def\m@syu@name@nooption{#2}%
-			#2\ (#3-#4)\namelabel@push{#1}{#3}{#4}%
-		}
-		
-		\newcommand{\namelabelOP}{%
-			\@ifundefined{m@syu@named}{\@m@syu@notnamed}{%
-				\newcount\c@m@syu@borna
-				\newcount\c@m@syu@bornb
-				\newcount\c@m@syu@dieda
-				\newcount\c@m@syu@diedb
-				\@tempcnta=\@ne
-				\m@syu@sort@length=\m@syu@name
-				\@whilenum\@tempcnta<\m@syu@name\do{%
-					\m@syu=\@ne
-					\m@syu@=\@ne
-					\@whilenum\m@syu<\m@syu@sort@length
-					\do{% 
-						\global\advance\m@syu@\@ne
-						\@xp\c@m@syu@borna\@xp=\csname m@syu@born@\the\m@syu\endcsname\relax
-						\@xp\c@m@syu@bornb\@xp=\csname m@syu@born@\the\m@syu@\endcsname\relax
-						\ifnum\c@m@syu@borna=\c@m@syu@bornb
-						\xdef\m@syu@emptychka{\csname m@syu@died@\the\m@syu\endcsname}
-						\xdef\m@syu@emptychkb{\csname m@syu@died@\the\m@syu@\endcsname}
-						\ifx\m@syu@emptychka\empty
-						\c@m@syu@dieda=\@M
-						\ifx\m@syu@emptychkb\empty
-						\c@m@syu@diedb=\@M
-						\else
-						\@xp\c@m@syu@diedb\@xp=\csname m@syu@died@\the\m@syu@\endcsname\relax
-						\fi
-						\else
-						\@xp\c@m@syu@dieda\@xp=\csname m@syu@died@\the\m@syu\endcsname\relax
-						\ifx\m@syu@emptychkb\empty
-						\c@m@syu@diedb=\@M
-						\else
-						\@xp\c@m@syu@diedb\@xp=\csname m@syu@died@\the\m@syu@\endcsname\relax
-						\fi
-						\fi
-						\ifnum\c@m@syu@dieda>\c@m@syu@diedb
-						\xdef\m@syu@nametemp{\csname m@syu@name@\the\m@syu\endcsname}
-						\xdef\m@syu@borntemp{\csname m@syu@born@\the\m@syu\endcsname}
-						\xdef\m@syu@diedtemp{\csname m@syu@died@\the\m@syu\endcsname}
-						\@xp\xdef\csname m@syu@name@\the\m@syu\endcsname{\csname m@syu@name@\the\m@syu@\endcsname}
-						\@xp\xdef\csname m@syu@born@\the\m@syu\endcsname{\csname m@syu@born@\the\m@syu@\endcsname}
-						\@xp\xdef\csname m@syu@died@\the\m@syu\endcsname{\csname m@syu@died@\the\m@syu@\endcsname}
-						\@xp\xdef\csname m@syu@name@\the\m@syu@\endcsname{\m@syu@nametemp}
-						\@xp\xdef\csname m@syu@born@\the\m@syu@\endcsname{\m@syu@borntemp}
-						\@xp\xdef\csname m@syu@died@\the\m@syu@\endcsname{\m@syu@diedtemp}
-						\fi
-						\else
-						\ifnum\c@m@syu@borna>\c@m@syu@bornb
-						\xdef\m@syu@nametemp{\csname m@syu@name@\the\m@syu\endcsname}
-						\xdef\m@syu@borntemp{\csname m@syu@born@\the\m@syu\endcsname}
-						\xdef\m@syu@diedtemp{\csname m@syu@died@\the\m@syu\endcsname}
-						\@xp\xdef\csname m@syu@name@\the\m@syu\endcsname{\csname m@syu@name@\the\m@syu@\endcsname}
-						\@xp\xdef\csname m@syu@born@\the\m@syu\endcsname{\csname m@syu@born@\the\m@syu@\endcsname}
-						\@xp\xdef\csname m@syu@died@\the\m@syu\endcsname{\csname m@syu@died@\the\m@syu@\endcsname}
-						\@xp\xdef\csname m@syu@name@\the\m@syu@\endcsname{\m@syu@nametemp}
-						\@xp\xdef\csname m@syu@born@\the\m@syu@\endcsname{\m@syu@borntemp}
-						\@xp\xdef\csname m@syu@died@\the\m@syu@\endcsname{\m@syu@diedtemp}			
-						\fi
-						\fi
-						\global\advance\m@syu\@ne
-					}
-					\advance\m@syu@sort@length\m@ne
-					\advance\@tempcnta\@ne
-				}
-				%%%出力パート
-				\m@syu=\@ne
-				\advance\m@syu@name\@ne
-				\@whilenum\m@syu<\m@syu@name
-				\do{
-					%%diedの調整
-					\xdef\m@syu@emptychka{\csname m@syu@died@\the\m@syu\endcsname}
-					\ifx\m@syu@emptychka\empty
-					\@xp\def\csname m@syu@died@\the\m@syu\endcsname{\phantom{3333}}
-					\else
-					\@xp\c@m@syu@dieda\@xp=\csname m@syu@died@\the\m@syu\endcsname\relax
-					\ifnum\c@m@syu@dieda<1000
-					\let\m@syu@phantom\phantom
-					\let\phantom\relax
-					\def\m@syu@phantom@{\phantom{3}}
-					\@xp\xdef\csname m@syu@died@\the\m@syu\endcsname{\the\c@m@syu@dieda\m@syu@phantom@}
-					\let\phantom\m@syu@phantom%%%\phantom は\edefと組み合わせるとうまくいかない
-					\fi
-					\fi
-					%%調整終わり
-					\par
-					\csname m@syu@name@\the\m@syu\endcsname.\hfill
-					\csname m@syu@born@\the\m@syu\endcsname-\csname m@syu@died@\the\m@syu\endcsname\par
-					\global\advance\m@syu\@ne}%
-			}%
-		}
-		
-		
-		%---Make environment
-		
-		%%%\thenumXX={hoge}
-		%%%\p@enumXX={\theenumXX}
-		%%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
-		\newcount\c@romanitemize
-		\newenvironment{romanitemize}
-		{\begin{enumerate}
-				\@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-				{\@xp\c@romanitemize\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-					(\romannumeral\the\c@romanitemize)}%
-				\setlength{\parindent}{1em}%
-			}{\end{enumerate}}
-		
-		\newenvironment{circleitemize}
-		{\begin{enumerate}
-				\@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-				{\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-					${\the\m@syu}^{\circ}$)}%
-				\setlength{\parindent}{1em}%
-			}{\end{enumerate}}
-		
-		\newenvironment{numitemize}
-		{\begin{enumerate}
-				\@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-				{\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-					$({\the\m@syu})$}%
-				\setlength{\parindent}{1em}%
-			}{\end{enumerate}}
-		
-		\newenvironment{step}
-		{\begin{enumerate}
-				\@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-				{\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-					Step~\the\m@syu.}%
-				\setlength{\parindent}{1em}%
-			}{\end{enumerate}}
-		
-		\newenvironment{eqv}[1][0]
-		{\par
-			\c@m@syu@eqv=#1\relax
-			\m@syu@@=\@enumdepth
-			\let\m@syu@eqv@item=\item
-			\noindent\bgroup
-			\ifnum \c@m@syu@eqv=\z@\relax
-			\equiv@label
-			\else
-			\equiv@label@
-			\fi}{\egroup\gdef\equiv@temp{\romannumeral}\par}
-		
-		\newcommand\eqvlabelset[1]{%
-			\@xp\let\@xp\equiv@temp\csname equiv@label@#1\endcsname\relax
-			\equiv@temp\equiv@label@roman
-			\else
-			\ifx\equiv@temp\equiv@label@Roman
-			\else
-			\ifx\equiv@temp\equiv@label@kanzi
-			\else
-			\ifx\equiv@temp\equiv@label@arabic
-			\else
-			\ifx\equiv@temp\equiv@label@Alph
-			\else
-			\ifx\equiv@temp\equiv@label@alph
-			\else
-			\@m@syu@eqvlabel
-			\fi\fi\fi\fi\fi\fi
-		}
-		
-		\newenvironment{defiterm}[2][0em]
-		{\begin{enumerate}
-				\@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-				{\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-					(#2\the\m@syu)}\setlength{\leftskip}{#1}}
-			{\end{enumerate}}
-		
-		
-		%%
-		%%///End of defining about command which used article
-		%%	
-		%%
-		
-		%-----Test 
-		
-		\def\m@syu@space@char{^^`}
-		
-		\def\m@syu@string#1{%
-			\@tfor\m@syu@member:=#1\do{%
-				\ifx\m@syu@member\m@syu@space@char %%%{} も{ }も空白とみなすために必要
-				\textvisiblespace
-				\else
-				\ifx\m@syu@member\empty
-				\textvisiblespace
-				\else\m@syu@member\fi
-				\fi}%
-		}
-		
-		\def\m@syu@removespace#1{%%%% #1の空白除去を\m@syu@removedspaceに格納
-			\def\m@syu@removedspace{}%
-			\@tfor\m@syu@member:=#1\do{%
-				\ifx\m@syu@member\empty
-				\edef\m@syu@removedspace{\m@syu@removedspace\m@syu@member\m@syu@space@char}%
-				\else
-				\edef\m@syu@removedspace{\m@syu@removedspace\m@syu@member}%
-				\fi}%
-		}	
-		
-		\newcommand{\cmd}[2][\texttt]{\eghostguarded{#1{\symbol{92}\m@syu@string{#2}}}}
-		
-		\newcommand{\showme}[1]{%
-			\cmd{#1}%
-			\par
-			\m@syu@removespace{#1}%
-			\@xp\ifx\csname\m@syu@removedspace\endcsname\relax
-			\eghostguarded{\textbf{!undefined!}}%
-			\else
-			\@xp\meaning\csname\m@syu@removedspace\endcsname
-			\fi
-		}
-		
-		\def\m@syu@math{math}
-		
-		\newcommand{\fonttest}[2][\m@syu@math]{%
-			#1#2
-			\setlength{\m@syu@length}{5em}%
-			\settowidth{\m@syu@length@}{#1#2}%
-			\addtolength{\m@syu@length}{-\m@syu@length@}%
-			\hskip\m@syu@length
-			\m@syu=\@ne\relax
-			\@whilenum\m@syu<27
-			\do{\edef\tempa{\@Alph\m@syu}%
-				\ifx #1\m@syu@math
-				$\csname math#2\@xp\endcsname\@xp{\tempa}$%
-				\else
-				\csname #1#2\@xp\endcsname\@xp{\tempa}%
-				\fi
-				\global\advance\m@syu\@ne\relax}%
-			\m@syu=\@ne\relax
-			\@whilenum\m@syu<27
-			\do{\edef\tempa{\@alph\m@syu}%
-				\ifx #1\m@syu@math
-				$\csname math#2\@xp\endcsname\@xp{\tempa}$%
-				\else
-				\csname #1#2\@xp\endcsname\@xp{\tempa}%
-				\fi
-				\global\advance\m@syu\@ne\relax}%
-			\par
-		}
-		
-		%----- Final
-		\m@syu@elt
-		
-		\endinput
-		%%
-		%% End of file `askw3.sty'.
+  \pushQED{\qed}%
+  \normalfont \topsep6\p@\@plus6\p@\relax
+  \trivlist
+  %\interlinepenalty\@M
+  \@itempenalty\@M
+  \item[\hskip\labelsep
+  \itshape
+  #1\@addpunct{\m@syu@afterpunct}]\quad
+  \if@thmlinebreak
+    \@xp\@firstoftwo
+  \else
+    \@xp\@secondoftwo
+  \fi
+  {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
+}{\popQED\endtrivlist\@endpefalse}
+
+\newif\if@m@syu@eng
+\@m@syu@engfalse
+
+\def\m@syu@afterpunct{%
+  \if@m@syu@eng
+    .
+  \else
+     \textbf{．}
+   \fi
+}
+
+\newenvironment{answer}[1][\textbf{解答}]{%
+  \let\m@syu@qed\qedsymbol
+  \def\qedsymbol{（解答終）}%
+  \def\proofname@{#1}%
+  \pushQED{\qed}%
+  \normalfont \topsep6\p@\@plus6\p@\relax
+  \trivlist
+  \interlinepenalty\@M
+  \@itempenalty\@M
+  \item[\hskip\labelsep
+  \itshape
+  #1\@addpunct{\textbf{．}}]\quad
+  \if@thmlinebreak
+    \@xp\@firstoftwo
+  \else
+    \@xp\@secondoftwo
+  \fi
+  {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
+}{%
+  \popQED\endtrivlist\@endpefalse
+  \let\qedsymbol\m@syu@qed
+}
+
+%%
+%%///End of define theorem environment
+%%
+%%---Rewrite \part
+%%% \partの書き換えにより,本来の\part[<text>]{<text>}は\part[<text>][]{<text>}で得られるようになる.
+
+\def\part{%
+  \if@noskipsec \leavevmode \fi
+  \par
+  \addvspace{4ex}%
+  \if@english \@afterindentfalse \else \@afterindenttrue \fi
+  \secdef\m@syu@part\m@syu@spart %\part{X}-> \m@syu@part[X]{X}
+}
+
+\def\m@syu@part{%
+  \def\m@syu@finalrun{\m@syu@part@}%
+  \@ifnextchar[{\m@syu@get@one}{%
+    \def\m@syu@label@one{\empty}%
+    \def\m@syu@label@two{\empty}%
+    \m@syu@finalrun}%
+}
+
+\def\m@syu@part@{%
+  \@xp\ifx\m@syu@label@two\empty
+    \def\m@syu@part@eng{\m@syu@label@one}%
+  \else
+    \def\m@syu@part@eng{\m@syu@label@two}%
+  \fi
+  \@part[\m@syu@part@eng]%
+}
+
+\def\@part[#1]#2{%
+  \@xp\ifx\m@syu@label@two\empty %if \part{text} or \part[text]{text}
+    \def\m@syu@parttoc{#2}%
+  \else
+    \def\m@syu@parttoc{\m@syu@label@one}%
+  \fi   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  \ifx\m@syu@label@two\empty %if \part[text][]{text}
+    \def\m@syu@part@chka{\relax}%
+    \def\m@syu@part@chkb{\relax}%
+  \else                      %if \part[text]{text} ,\part[X][Y]{Z}
+    \def\m@syu@part@chka{#1}%
+    \def\m@syu@part@chkb{#2}%
+  \fi
+  \def\m@syu@part@tempa{#2}%
+  \ifx\m@syu@label@one\m@syu@part@tempa %if \part{text}
+    \@xp\ifx\m@syu@label@two\empty
+      \def\m@syu@part@chka{\relax}%
+      \def\m@syu@part@chkb{\relax}%
+    \else\fi
+  \else\fi
+  \ifx\m@syu@part@chka\m@syu@part@chkb
+    \else\newpage\thispagestyle{plain}%
+  \fi
+  \ifnum \c@secnumdepth>\m@ne
+    \refstepcounter{part}%
+    \ifx\m@syu@partchanged\relax
+      \else\refstepcounter{m@syu@part}%
+    \fi
+    \addcontentsline{toc}{part}{%
+      \prepartname\thepart\postpartname\hspace{1em}\m@syu@parttoc}{}%
+  \else
+    \addcontentsline{toc}{part}{#2}{}%
+  \fi
+  \markboth{\prepartname\thepart\postpartname\hspace{1em}\m@syu@parttoc}{}%
+  {\parindent\z@
+    \raggedright
+    \interlinepenalty \@M
+    \normalfont
+    \ifnum \c@secnumdepth >\m@ne
+      \ifx\m@syu@part@chka\m@syu@part@chkb
+        \Large\headfont\prepartname\thepart\postpartname
+        \par\nobreak
+        \huge \headfont #2
+      \else
+        \setlength{\m@syu@length}{\textwidth}%
+        \settowidth{\m@syu@length@}{\huge\hspace*{.5em}\headfont\prepartname\thepart\postpartname}%
+        \addtolength{\m@syu@length}{-\m@syu@length@}%
+        \settowidth{\m@syu@length@}{\huge\headfont #2}%
+        \addtolength{\m@syu@length}{-\m@syu@length@}%
+        \addtolength{\m@syu@length}{-1em}% part左の柱のぶん
+        \begin{tabular}{@{\vrule width 2pt}c}%
+          \huge\hspace*{.5em}\headfont\prepartname\thepart\postpartname\hspace{\m@syu@length}\huge\headfont #2\\[10pt]%
+          \setlength{\m@syu@length}{\textwidth}%
+          \settowidth{\m@syu@length@}{\Large---\textsl{#1}}%
+          \addtolength{\m@syu@length}{-\m@syu@length@}%
+          \addtolength{\m@syu@length}{-1em}%
+          \hspace{\m@syu@length}\Large---\textsl{#1}\\
+          \noalign{\hrule width \textwidth height 2pt}%
+      \end{tabular}
+      \fi
+    \fi
+    \markboth{\prepartname\thepart\postpartname\hspace{1em}#2}{}\par}%
+  \nobreak
+  \vskip 3ex
+  \@afterheading
+}
+
+\def\m@syu@spart#1{%
+  {%
+    \parindent \z@ \raggedright
+    \interlinepenalty \@M
+    \normalfont
+    \huge \headfont #1\par}%
+  \markboth{#1}{#1}%
+  \nobreak
+  \vskip 3ex
+  \@afterheading
+}
+%%---Internal definition (only use in this package)
+
+\def\equiv@label{%
+  \m@syu=\@ne\relax
+  \def\item{%
+    \ifnum\m@syu@@=\@enumdepth
+      \ifnum \m@syu>\@ne\relax
+        \par\noindent
+      \fi
+      \bgroup\interlinepenalty\@M
+      \ifnum \m@syu=\@ne\relax
+        \mbox{($\Longrightarrow$)}%
+      \else
+        \mbox{($\Longleftarrow$)}%
+      \fi
+      \global\advance\m@syu\@ne\relax\\\quad\egroup
+    \else
+      \m@syu@eqv@item
+    \fi
+  }%
+}
+
+\def\equiv@label@roman{\romannumeral}
+\def\equiv@label@Roman{\@xp\@Roman}
+\def\equiv@label@arabic{\relax}
+\def\equiv@label@alph{\@xp\@alph}
+\def\equiv@label@Alph{\@xp\@Alph}
+\def\equiv@label@kanzi{\kansuji}
+
+\def\equiv@temp{\romannumeral}
+
+\def\m@syu@eqv@parametorcheck#1{\@m@syu@eqv@parametorcheck#1->->\@nil}
+\def\@m@syu@eqv@parametorcheck#1->#2->#3\@nil{
+  \def\m@syu@eqv@firstparam{#1}
+  \def\m@syu@eqv@secondparam{#2}
+}
+
+\def\equiv@label@{%
+  \m@syu=\@ne\relax
+  \renewcommand{\item}[1][0]{%
+    \ifnum \@enumdepth=\m@syu@@\relax
+      \ifnum \m@syu>\@ne\relax
+        \par\noindent
+      \fi
+      \m@syu@eqv@parametorcheck{##1}\relax
+      \ifx\m@syu@eqv@secondparam\empty
+        \ifnum \m@syu@eqv@firstparam=\z@\relax
+          \m@syu@=\m@syu\relax
+          \global\advance\m@syu@\@ne\relax
+        \else
+          \m@syu=\m@syu@eqv@firstparam\relax
+          \m@syu@=\m@syu\relax
+          \global\advance\m@syu@\@ne\relax
+        \fi
+      \else
+        \m@syu=\m@syu@eqv@firstparam\relax
+        \m@syu@=\m@syu@eqv@secondparam\relax
+      \fi
+      \bgroup\interlinepenalty\@M
+      \ifnum \m@syu=\c@m@syu@eqv\relax
+        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\@ne)}%
+      \else
+        \mbox{(\equiv@temp\the\m@syu)~$\Longrightarrow$~(\equiv@temp\the\m@syu@)}%
+      \fi
+      \global\advance\m@syu\@ne\relax\\\quad\egroup
+    \else
+      \m@syu@eqv@item
+    \fi
+  }%
+}
+
+\def\namelabel@push#1#2#3{%
+  \ifnum\m@syu@name=\z@
+    \def\m@syu@named{\relax}%
+    \global\advance\m@syu@name\@ne
+    \@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
+    \@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
+    \@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
+  \else
+    \def\m@syu@namelabelchk{#1}%
+    \global\advance\m@syu@name\@ne
+    \m@syu=\@ne
+    \@whilenum\m@syu<\m@syu@name
+    \do{%
+      \@xp\ifx\csname m@syu@name@\the\m@syu\endcsname\m@syu@namelabelchk
+        \@m@syu@samename
+      \fi
+      \global\advance\m@syu\@ne
+    }%
+    \@xp\def\csname m@syu@name@\the\m@syu@name\endcsname{#1}%
+    \@xp\def\csname m@syu@born@\the\m@syu@name\endcsname{#2}%
+    \@xp\def\csname m@syu@died@\the\m@syu@name\endcsname{#3}%
+  \fi
+}
+
+\def\namelabel@#1#2#3{%
+  \namelabel@push{#1}{#2}{#3}%
+  \footnotetext{#1,#2-#3}%
+}
+
+\def\namelabel@@#1#2#3{%
+    \namelabel@push{#1}{#2}{#3}%
+    \footnote{#1,#2-#3}%
+}
+
+\def\m@syu@finalrun{\relax}
+
+\def\m@syu@get@one[#1]{%
+  \def\m@syu@label@one{#1}%
+  \@ifnextchar[{\m@syu@get@two}{%
+    \def\m@syu@label@two{\empty}%
+    \m@syu@finalrun
+  }%
+}
+
+\def\m@syu@get@two[#1]{%
+  \def\m@syu@label@two{#1}%
+  \m@syu@finalrun
+}
+
+%%
+%%///Define command which used preamble
+\newcommand{\setenumdepth}[1]{%
+  \ifnum #1<5 \@m@syu@toosmall
+  \else
+  \m@syu=#1\relax
+  \def\list##1##2{%
+    \ifnum \@listdepth >\m@syu
+      \@toodeep
+    \else
+      \global\advance\@listdepth\@ne
+    \fi
+    \rightmargin\z@
+    \listparindent\z@
+    \itemindent\z@
+    \csname @list\romannumeral\the\@listdepth\endcsname
+    \def\@itemlabel{##1}%
+    \let\makelabel\@mklab
+    \@nmbrlistfalse
+    ##2\relax
+    \@trivlist
+    \parskip\parsep
+    \parindent\listparindent
+    \advance\linewidth -\rightmargin
+    \advance\linewidth -\leftmargin
+    \advance\@totalleftmargin \leftmargin
+    \parshape \@ne \@totalleftmargin \linewidth
+    \ignorespaces
+  }
+  \m@syu=\thr@@\relax
+  \@whilenum \m@syu<#1 \relax
+  \do{\@definecounter{enum\romannumeral\the\m@syu}%
+    \advance\m@syu\@ne}%
+  \@definecounter{enum\romannumeral\the\m@syu}%
+  \def\enumerate{%
+    \ifnum \@enumdepth >#1 \@toodeep\else
+    \advance\@enumdepth \@ne
+    \edef\@enumctr{enum\romannumeral\the\@enumdepth}\fi
+    \@ifnextchar[{\@@enum@}{\@enum@}}%
+  \fi
+}
+
+\newcommand{\myheader}[1]{%
+  \pagestyle{fancy}%
+  \def\sectionmark##1{\markright{%
+      \ifnum \c@secnumdepth >\z@ \thesection \hskip1\zw\fi
+      ##1}}%
+  \lhead{\nouppercase{\leftmark}}%
+  \chead{#1}%
+  \rhead{\nouppercase{\rightmark}}%
+  \fancyfoot[C]{\thepage}%
+}
+
+\newif\ifm@syu@setmytitle
+\m@syu@setmytitlefalse
+
+\define@key[m@syu]{setmytitle}{author}[Jone Doe]{\def\m@syu@author{#1}}
+\define@key[m@syu]{setmytitle}{date}[\today]{\def\m@syu@date{#1}}
+\define@key[m@syu]{setmytitle}{none}[\relax]{
+  \ifx#1\relax
+    \else
+      \DeclareRobustCommand{\m@syu@date}{}
+      \DeclareRobustCommand{\m@syu@author}{}
+  \fi
+}
+
+\presetkeys[m@syu]{setmytitle}{author,date}{}
+
+\newcommand{\setmytitle}[1]{%
+  \ifm@syu@setmytitle
+    \@m@syu@alreadytitlesetted
+  \fi
+  \setkeys[m@syu]{setmytitle}{#1}%
+  \m@syu@setmytitletrue
+}
+
+\newcommand{\mytitle}{%
+  \@ifnextchar[{\setmytitle@sec}{\m@syu@mytitle}%
+}
+
+\def\setmytitle@sec[#1]{%
+  \ifm@syu@setmytitle
+    \@m@syu@alreadytitlesetted
+  \fi
+  \setkeys[m@syu]{setmytitle}{#1}%
+  \m@syu@setmytitletrue
+  \m@syu@mytitle
+}
+
+\AtEndPreamble{
+  \@ifpackageloaded{hyperref}{
+    \def\m@syu@hyperrefloaded{\relax}
+  }{\relax}
+}
+
+\AtEndPreamble{
+  \@ifpackageloaded{fancyhdr}{
+    \def\m@syu@mytitle#1{%
+      \ifm@syu@setmytitle
+        \else\setkeys[m@syu]{setmytitle}{}%
+      \fi
+      \@ifundefined{m@syu@hyperrefloaded}{%
+        \relax
+      }{%
+        \hypersetup{%
+          pdftitle={#1},pdfauthor={\m@syu@author}%
+        }%
+      }%
+      \title{#1}\author{\m@syu@author}\date{\m@syu@date}%
+      \maketitle
+      \myheader{#1}%
+      \thispagestyle{empty}%
+      \c@page=\z@
+    }
+  }{
+    \def\m@syu@mytitle#1{%
+      \ifm@syu@setmytitle
+        \else\setkeys[m@syu]{setmytitle}{}%
+      \fi
+      \@ifundefined{m@syu@hyperrefloaded}{%
+        \relax
+      }{%
+        \hypersetup{%
+          pdftitle={#1},pdfauthor={\m@syu@author}%
+        }%
+      }%
+      \title{#1}\author{\m@syu@author}\date{\m@syu@date}%
+      \maketitle
+      \c@page=\z@
+    }
+  }
+}
+
+%%
+%%///End of defining about command which used preamble
+%%
+%%---About consecutive number
+\let\m@syu@partchanged\relax
+\newcounter{m@syu@part}
+\newcommand{\thepartchange}[1][Alph]{%
+  \setcounter{m@syu@part}{0}%
+  \def\m@syu@partchanged{changed}%
+  \let\m@syu@orig@thepart\thepart
+  \newcount\m@syu@part@save
+  \m@syu@part@save=\c@part\relax
+  \@xp\let\@xp\partchange@temp\csname equiv@label@#1\endcsname\relax
+  \ifx\partchange@temp\equiv@label@roman
+  \else
+  \ifx\partchange@temp\equiv@label@Roman
+  \else
+  \ifx\partchange@temp\equiv@label@kanzi
+  \else
+  \ifx\partchange@temp\equiv@label@arabic
+  \else
+  \ifx\partchange@temp\equiv@label@Alph
+  \else
+  \ifx\partchange@temp\equiv@label@alph
+  \else
+    \@m@syu@eqvlabel %Error message
+  \fi\fi\fi\fi\fi\fi
+  \gdef\thepart{\partchange@temp\the\c@m@syu@part}%
+}
+\newcommand{\thepartchangefinish}{%
+  \let\m@syu@partchanged\relax
+  \let\thepart\m@syu@orig@thepart
+  \c@part=\m@syu@part@save
+}
+
+%% m@syu@ams@<key> は ua-jecon.bst が .aux に書き出すラベル．
+%% 内部命令は ua-jecon.sty の \acite のものを上書きしないように askw@ で始める．
+\def\askw@cite@#1{[\csname m@syu@ams@\askw@cite@temp\endcsname, #1]}
+\def\askw@cite{[\csname m@syu@ams@\askw@cite@temp\endcsname]}
+
+\let\askw@cite@alt@\askw@cite@
+\let\askw@cite@alt\askw@cite
+
+\newcommand{\citechange}{%
+  \let\orig@cite\cite
+  \def\cite##1{%
+    \if@filesw\immediate\write\@auxout{\string\citation{##1}}\fi
+    \c@m@syu@cite=\z@\relax
+    \c@m@syu@cite@=\z@\relax
+    \let\askw@cite@\askw@cite@alt@
+    \let\askw@cite\askw@cite@alt
+    \@for\member:=##1\do{\advance\c@m@syu@cite\@ne}%
+    \@for\member:=##1\do{%
+      \ifnum\c@m@syu@cite=\@ne\relax
+        \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
+          \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
+        \fi
+      \else
+        \let\askw@cite@\relax
+        \let\askw@cite\relax
+        \advance\c@m@syu@cite@\@ne\relax
+        \ifnum\c@m@syu@cite@<\c@m@syu@cite\relax
+          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
+            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
+          \fi
+          [\csname m@syu@ams@\member\endcsname,
+        \else
+          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
+            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
+          \fi
+          \csname m@syu@ams@\member\endcsname]%
+        \fi
+      \fi}%
+    \xdef\askw@cite@temp{##1}\@ifstar\askw@cite@\askw@cite
+  }
+}
+
+%%///Define command which used article
+\newcommand{\mkset}[2]{\left\{#1 \mathrel{}\middle|\mathrel{} #2\right\}}
+
+%% \spanned{a} -> <a>，\spanned{a}{b} と \spanned[b]{a} -> <a|b>
+%% 以前の overload.sty の終端記号 \delimend は，あってもなくてもよい．
+\@ifundefined{delimend}{\protected\def\delimend{}}{}
+\newcommand\spanned{}% 定義済みならエラーにする
+\protected\def\spanned{\@ifnextchar[{\askw@spanned@opt}{\askw@spanned@}}
+\def\askw@spanned@opt[#1]#2{\askw@spanned@two{#2}{#1}}
+\def\askw@spanned@{\@ifnextchar\delimend{}{\askw@spanned@one}}
+%% 2つめの引数は直後に { があるときだけ読む（間に空白があれば読まない）
+\def\askw@spanned@one#1{%
+  \def\askw@spanned@arg{#1}%
+  \futurelet\askw@spanned@next\askw@spanned@check
+}
+\def\askw@spanned@check{%
+  \ifx\askw@spanned@next\bgroup
+    \@xp\@firstoftwo
+  \else
+    \@xp\@secondoftwo
+  \fi
+  {\@xp\askw@spanned@two\@xp{\askw@spanned@arg}}%
+  {\left\langle \askw@spanned@arg \right\rangle}%
+}
+\def\askw@spanned@two#1#2{\left\langle #1\mathrel{}\middle|\mathrel{}#2\right\rangle}
+
+\newcommand{\myRoman}[1]{\@Roman#1}
+\newcommand{\myroman}[1]{\@roman#1}
+
+\newcommand{\nitem}{\@ifnextchar<{\@nitem@}{\def\nitem@temp{1}\@nitem}}
+
+\def\@nitem@<#1>{%
+  \def\nitem@temp{#1}%
+  \@nitem}
+
+\newcommand{\@nitem}[2][n]{#2_\nitem@temp,\dots,#2_{#1}}
+
+\let\m@syu@cdots=\cdots
+\let\m@syu@cdot=\cdot
+
+\AtEndPreamble{
+  \def\cdots{%
+    \ifmmode
+      \m@syu@cdots
+    \else
+      \mbox{$\m@syu@cdots$}%
+    \fi
+  }
+  \def\cdot{%
+    \ifmmode
+      \m@syu@cdot
+    \else
+      \mbox{$\m@syu@cdot$}%
+    \fi
+  }
+}
+
+\newcommand{\quo}[1]{``#1''}
+
+%% ここから v2.11 の askw3.sty だけにあった命令
+
+\newcommand{\nplace}[2]{%
+  \ifnum #1>\z@ \relax
+    \m@syu=\@ne\relax
+    \@whilenum\m@syu<#1\relax
+    \do{{#2}_{\the\m@syu},\advance\m@syu\@ne\relax}%
+    {#2}_{#1}%
+  \fi
+}
+
+\newcommand{\ntimes}[2]{%
+  \m@syu=\@ne\relax
+  \@whilenum\m@syu<#1\relax
+  \do{#2\relax\advance\m@syu\@ne}%
+  #2
+}
+
+\newcommand{\ithone}[1][i]{\mathop{\vphantom=\hat{1}}\limits^{\scriptscriptstyle{#1}}}
+
+\newcommand{\uml}[1]{\"#1}
+
+\newcommand{\addtoreset}[2]{\@addtoreset{#1}{#2}}
+
+\newcommand{\romannum}[1]{%
+  \m@syu=#1\relax
+  \textrm{(\romannumeral\the\m@syu)}}
+
+\newcommand{\mif}[4]{%Zenkaku
+  \begin{cases}
+    #1&（#2\text{のとき．}）\\
+    #3&（#4\text{のとき．}）
+  \end{cases}%
+}
+
+\newcommand{\reitem}[1]{%
+  \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+  {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+  (#1{\the\m@syu})%
+  }%
+}
+
+%%%%tikz-cd
+
+\newcommand{\ses}{%
+  \ifmmode\else
+    \@badmath
+  \fi
+  \ifinner
+     \@xp\ses@inner
+   \else
+     \@xp\ses@outer
+   \fi
+}
+
+\def\ses@inner{%
+  \def\m@syu@finalrun{\ses@making@inner}%
+  \@ifnextchar[{\m@syu@get@one}{%
+    \def\m@syu@label@one{\empty}%
+    \def\m@syu@label@two{\empty}%
+  \m@syu@finalrun}%
+}
+
+\def\ses@making@inner#1#2#3{%
+  0\to #1\xrightarrow{\m@syu@label@one} #2\xrightarrow{\m@syu@label@two} #3\to 0
+}
+
+\def\ses@outer{%
+  \def\m@syu@finalrun{\ses@making}%
+  \@ifnextchar[{\m@syu@get@one}{%
+    \def\m@syu@label@one{\empty}%
+    \def\m@syu@label@two{\empty}%
+  \m@syu@finalrun}%
+}
+
+\def\ses@making#1#2#3{%
+  \begin{tikzcd}%
+    0
+    \arrow[r]\pgfmatrixnextcell#1\arrow[r,"\m@syu@label@one"]
+    \pgfmatrixnextcell#2\arrow[r,"\m@syu@label@two"]
+    \pgfmatrixnextcell#3\arrow[r]\pgfmatrixnextcell
+    0
+  \end{tikzcd}%
+}
+
+\newcommand{\nxcell}{\@ifnextchar[{\nxcell@label}{\nxcell@nolabel}}
+
+\def\nxcell@label[#1]{{}\arrow[r,"#1"]\pgfmatrixnextcell{}}
+\def\nxcell@nolabel{{}\arrow[r]\pgfmatrixnextcell{}}
+
+\newcommand{\darrow}{\@ifnextchar[{\darrow@label}{\darrow@nolabel}}
+
+\def\darrow@label[#1]{{}\arrow[d,"#1"]}
+\def\darrow@nolabel{{}\arrow[d]}
+
+%%%%%%
+
+\newcommand{\symlist}[2]{%
+  #1
+  \setlength{\m@syu@length}{3cm}%
+  \settowidth{\m@syu@length@}{#1}%
+  \addtolength{\m@syu@length}{-\m@syu@length@}%
+  \leaders\hbox{\normalfont$\m@th\mkern\@dotsep mu\hbox{.}\mkern\@dotsep mu$}\hskip\m@syu@length
+  #2\par
+}
+
+\newcommand{\namelabel}{\@ifstar{\namelabel@}{\namelabel@@}}
+\newcommand{\phantomnamelabel}[3]{\namelabel@push{#1}{#2}{#3}}
+\newcommand{\hnamelabel}[4][\m@syu@name@nooption]{%
+  \def\m@syu@name@nooption{#2}%
+  #2\ (#3-#4)\namelabel@push{#1}{#3}{#4}%
+}
+
+\newcommand{\namelabelOP}{%
+  \@ifundefined{m@syu@named}{\@m@syu@notnamed}{%
+  \newcount\c@m@syu@borna
+  \newcount\c@m@syu@bornb
+  \newcount\c@m@syu@dieda
+  \newcount\c@m@syu@diedb
+  \@tempcnta=\@ne
+  \m@syu@sort@length=\m@syu@name
+  \@whilenum\@tempcnta<\m@syu@name\do{%
+    \m@syu=\@ne
+    \m@syu@=\@ne
+    \@whilenum\m@syu<\m@syu@sort@length
+    \do{%
+      \global\advance\m@syu@\@ne
+      \@xp\c@m@syu@borna\@xp=\csname m@syu@born@\the\m@syu\endcsname\relax
+      \@xp\c@m@syu@bornb\@xp=\csname m@syu@born@\the\m@syu@\endcsname\relax
+      \ifnum\c@m@syu@borna=\c@m@syu@bornb
+        \xdef\m@syu@emptychka{\csname m@syu@died@\the\m@syu\endcsname}
+        \xdef\m@syu@emptychkb{\csname m@syu@died@\the\m@syu@\endcsname}
+        \ifx\m@syu@emptychka\empty
+          \c@m@syu@dieda=\@M
+          \ifx\m@syu@emptychkb\empty
+            \c@m@syu@diedb=\@M
+          \else
+            \@xp\c@m@syu@diedb\@xp=\csname m@syu@died@\the\m@syu@\endcsname\relax
+          \fi
+        \else
+          \@xp\c@m@syu@dieda\@xp=\csname m@syu@died@\the\m@syu\endcsname\relax
+          \ifx\m@syu@emptychkb\empty
+            \c@m@syu@diedb=\@M
+          \else
+            \@xp\c@m@syu@diedb\@xp=\csname m@syu@died@\the\m@syu@\endcsname\relax
+          \fi
+        \fi
+        \ifnum\c@m@syu@dieda>\c@m@syu@diedb
+          \xdef\m@syu@nametemp{\csname m@syu@name@\the\m@syu\endcsname}
+          \xdef\m@syu@borntemp{\csname m@syu@born@\the\m@syu\endcsname}
+          \xdef\m@syu@diedtemp{\csname m@syu@died@\the\m@syu\endcsname}
+          \@xp\xdef\csname m@syu@name@\the\m@syu\endcsname{\csname m@syu@name@\the\m@syu@\endcsname}
+          \@xp\xdef\csname m@syu@born@\the\m@syu\endcsname{\csname m@syu@born@\the\m@syu@\endcsname}
+          \@xp\xdef\csname m@syu@died@\the\m@syu\endcsname{\csname m@syu@died@\the\m@syu@\endcsname}
+          \@xp\xdef\csname m@syu@name@\the\m@syu@\endcsname{\m@syu@nametemp}
+          \@xp\xdef\csname m@syu@born@\the\m@syu@\endcsname{\m@syu@borntemp}
+          \@xp\xdef\csname m@syu@died@\the\m@syu@\endcsname{\m@syu@diedtemp}
+        \fi
+      \else
+        \ifnum\c@m@syu@borna>\c@m@syu@bornb
+          \xdef\m@syu@nametemp{\csname m@syu@name@\the\m@syu\endcsname}
+          \xdef\m@syu@borntemp{\csname m@syu@born@\the\m@syu\endcsname}
+          \xdef\m@syu@diedtemp{\csname m@syu@died@\the\m@syu\endcsname}
+          \@xp\xdef\csname m@syu@name@\the\m@syu\endcsname{\csname m@syu@name@\the\m@syu@\endcsname}
+          \@xp\xdef\csname m@syu@born@\the\m@syu\endcsname{\csname m@syu@born@\the\m@syu@\endcsname}
+          \@xp\xdef\csname m@syu@died@\the\m@syu\endcsname{\csname m@syu@died@\the\m@syu@\endcsname}
+          \@xp\xdef\csname m@syu@name@\the\m@syu@\endcsname{\m@syu@nametemp}
+          \@xp\xdef\csname m@syu@born@\the\m@syu@\endcsname{\m@syu@borntemp}
+          \@xp\xdef\csname m@syu@died@\the\m@syu@\endcsname{\m@syu@diedtemp}
+        \fi
+      \fi
+      \global\advance\m@syu\@ne
+    }
+    \advance\m@syu@sort@length\m@ne
+    \advance\@tempcnta\@ne
+  }
+  %%%出力パート
+  \m@syu=\@ne
+  \advance\m@syu@name\@ne
+  \@whilenum\m@syu<\m@syu@name
+  \do{
+    %%diedの調整
+    \xdef\m@syu@emptychka{\csname m@syu@died@\the\m@syu\endcsname}
+    \ifx\m@syu@emptychka\empty
+      \@xp\def\csname m@syu@died@\the\m@syu\endcsname{\phantom{3333}}
+    \else
+      \@xp\c@m@syu@dieda\@xp=\csname m@syu@died@\the\m@syu\endcsname\relax
+      \ifnum\c@m@syu@dieda<1000
+        \let\m@syu@phantom\phantom
+        \let\phantom\relax
+        \def\m@syu@phantom@{\phantom{3}}
+        \@xp\xdef\csname m@syu@died@\the\m@syu\endcsname{\the\c@m@syu@dieda\m@syu@phantom@}
+        \let\phantom\m@syu@phantom%%%\phantom は\edefと組み合わせるとうまくいかない
+      \fi
+    \fi
+    %%調整終わり
+    \par
+    \csname m@syu@name@\the\m@syu\endcsname.\hfill
+    \csname m@syu@born@\the\m@syu\endcsname-\csname m@syu@died@\the\m@syu\endcsname\par
+    \global\advance\m@syu\@ne}%
+  }%
+}
+
+%%---Make environment
+
+%%%\thenumXX={hoge}
+%%%\p@enumXX={\theenumXX}
+%%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
+\newcount\c@sakura
+\newenvironment{sakura}
+  {\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\c@sakura\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+    (\romannumeral\the\c@sakura)}%
+    \setlength{\parindent}{1em}%
+  }{\end{enumerate}}
+
+\newenvironment{itemizecircle}
+  {\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+    ${\the\m@syu}^{\circ}$)}%
+    \setlength{\parindent}{1em}%
+  }{\end{enumerate}}
+
+\newenvironment{bracketitemize}
+{\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+      $({\the\m@syu})$}%
+    \setlength{\parindent}{1em}%
+  }{\end{enumerate}}
+
+\@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
+}{
+  \newenvironment{step}
+  {\begin{enumerate}
+      \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+      {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+        Step~\the\m@syu.}%
+      \setlength{\parindent}{1em}%
+    }{\end{enumerate}}
+}
+%% v2.11 の askw3.sty での環境名
+\let\romanitemize\sakura
+\let\endromanitemize\endsakura
+\let\circleitemize\itemizecircle
+\let\endcircleitemize\enditemizecircle
+\let\numitemize\bracketitemize
+\let\endnumitemize\endbracketitemize
+
+\newenvironment{eqv}[1][0]
+  {\par
+  \c@m@syu@eqv=#1\relax
+  \m@syu@@=\@enumdepth
+  \let\m@syu@eqv@item=\item
+  \noindent\bgroup
+  \ifnum \c@m@syu@eqv=\z@\relax
+    \equiv@label
+  \else
+    \equiv@label@
+  \fi}{\egroup\gdef\equiv@temp{\romannumeral}}
+
+\newcommand\eqvlabelset[1]{%
+  \@xp\let\@xp\equiv@temp\csname equiv@label@#1\endcsname\relax
+  \ifx\equiv@temp\equiv@label@roman
+    \else
+  \ifx\equiv@temp\equiv@label@Roman
+    \else
+  \ifx\equiv@temp\equiv@label@kanzi
+    \else
+  \ifx\equiv@temp\equiv@label@arabic
+    \else
+  \ifx\equiv@temp\equiv@label@Alph
+    \else
+  \ifx\equiv@temp\equiv@label@alph
+    \else
+      \@m@syu@eqvlabel
+  \fi\fi\fi\fi\fi\fi
+}
+
+\newenvironment{defiterm}[2][0em]
+{\begin{enumerate}
+    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
+    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
+      (#2\the\m@syu)}\setlength{\leftskip}{#1}}
+{\end{enumerate}}
+
+%%
+%%///End of defining about command which used article
+%%
+%%
+
+%%-----Test
+\newcommand{\stext}{This is a meaningless sample text.}
+\newcommand{\Text}{\stext\stext\stext\stext\stext}
+\newcommand{\ltext}{\Text\Text\Text\Text\Text}
+
+\def\m@syu@space@char{^^`}
+
+\def\m@syu@string#1{%
+  \@tfor\m@syu@member:=#1\do{%
+    \ifx\m@syu@member\m@syu@space@char %%%{} も{ }も空白とみなすために必要
+      \textvisiblespace
+    \else
+      \ifx\m@syu@member\empty
+        \textvisiblespace
+      \else\m@syu@member\fi
+    \fi}%
+}
+
+\def\m@syu@removespace#1{%%%% #1の空白除去を\m@syu@removedspaceに格納
+  \def\m@syu@removedspace{}%
+  \@tfor\m@syu@member:=#1\do{%
+    \ifx\m@syu@member\empty
+    \edef\m@syu@removedspace{\m@syu@removedspace\m@syu@member\m@syu@space@char}%
+  \else
+    \edef\m@syu@removedspace{\m@syu@removedspace\m@syu@member}%
+  \fi}%
+}
+
+\newcommand{\cmd}[2][\texttt]{\eghostguarded{#1{\symbol{92}\m@syu@string{#2}}}}
+
+\newcommand{\showme}[1]{%
+  \cmd{#1}%
+  \par
+  \m@syu@removespace{#1}%
+  \@xp\ifx\csname\m@syu@removedspace\endcsname\relax
+    \eghostguarded{\textbf{!undefined!}}%
+  \else
+    \@xp\meaning\csname\m@syu@removedspace\endcsname
+  \fi
+}
+
+\def\m@syu@math{math}
+
+\newcommand{\fonttest}[2][\m@syu@math]{%
+  #1#2
+  \setlength{\m@syu@length}{5em}%
+  \settowidth{\m@syu@length@}{#1#2}%
+  \addtolength{\m@syu@length}{-\m@syu@length@}%
+  \hskip\m@syu@length
+  \m@syu=\@ne\relax
+  \@whilenum\m@syu<27
+  \do{\edef\tempa{\@Alph\m@syu}%
+    \ifx #1\m@syu@math
+    $\csname math#2\@xp\endcsname\@xp{\tempa}$%
+    \else
+    \csname #1#2\@xp\endcsname\@xp{\tempa}%
+    \fi
+    \global\advance\m@syu\@ne\relax}%
+  \m@syu=\@ne\relax
+  \@whilenum\m@syu<27
+  \do{\edef\tempa{\@alph\m@syu}%
+    \ifx #1\m@syu@math
+    $\csname math#2\@xp\endcsname\@xp{\tempa}$%
+    \else
+    \csname #1#2\@xp\endcsname\@xp{\tempa}%
+    \fi
+    \global\advance\m@syu\@ne\relax}%
+  \par
+}
+
+\newcommand{\TODO}[1][]{\PackageWarning{askw.sty}{TODO! #1}}
+%%----- Final
+\m@syu@elt
+%</askw>
+%    \end{macrocode}
+%
+%\section{\textsf{askw-math.sty}の実装}
+% 数学記号の短い名前です．以前の\texttt{m@syu@operator.tex}にあたります．
+%    \begin{macrocode}
+%<*askw-math>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{askw-math}[2026/12/22 v3.0 Short names for math symbols]
+
+\RequirePackage{amsmath,amssymb}
+
+\def\m@syu@operatorloaded{loaded!}
+
+\renewcommand{\hom}{\operatorname{Hom}} %defaultでは \hom -> hom
+
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\lt}{\operatorname{Lt}}
+\newcommand{\Le}{\operatorname{Le}}
+\newcommand{\lc}{\operatorname{Lc}}
+\newcommand{\card}{\operatorname{Card}}
+\newcommand{\z}{\operatorname{z}}
+\newcommand{\Mn}{\operatorname{M}_n}
+\newcommand{\gln}{\operatorname{GL}_n}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\orb}{\operatorname{Orb}}
+\newcommand{\emb}{\operatorname{Emb}}
+\newcommand{\aut}{\operatorname{Aut}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\map}{\operatorname{Map}}
+\newcommand{\gal}{\operatorname{Gal}}
+\newcommand{\hess}{\operatorname{Hess}}
+\newcommand{\Int}{\operatorname{Int}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\nil}{\operatorname{nil}}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\cl}{\operatorname{Cl}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\ann}{\operatorname{Ann}}
+\newcommand{\bil}{\operatorname{Bil}}
+\newcommand{\spec}{\operatorname{Spec}}
+\newcommand{\spm}{\operatorname{Spm}}
+\newcommand{\ass}{\operatorname{Ass}}
+\newcommand{\supp}{\operatorname{Supp}}
+\newcommand{\ob}{\operatorname{Ob}}
+\newcommand{\pic}{\operatorname{Pic}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\codim}{\operatorname{codim}}
+\newcommand{\Div}{\operatorname{Div}}
+\newcommand{\clg}{\operatorname{Cl}}
+\newcommand{\idht}{\operatorname{ht}}
+\newcommand{\coht}{\operatorname{coht}}
+\newcommand{\trdeg}{\operatorname{tr\text{.}deg}}
+\newcommand{\emdim}{\operatorname{em\text{.}dim}}
+\newcommand{\spa}{\operatorname{sp}}
+\newcommand{\proj}{\operatorname{Proj}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\coker}{\operatorname{Coker}}
+\newcommand{\coim}{\operatorname{Coim}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\coch}{\operatorname{CoCh}}
+\newcommand{\mult}{\operatorname{mult}}
+\newcommand{\cacl}{\operatorname{CaCl}}
+\newcommand{\Min}{\operatorname{Min}}
+\newcommand{\Max}{\operatorname{Max}}
+\newcommand{\Char}{\operatorname{Char}}
+\newcommand{\prjdim}{\operatorname{prj\text{.}dim}}
+\newcommand{\injdim}{\operatorname{inj\text{.}dim}}
+\newcommand{\E}{E}%%松村，BHは斜体にしている
+\newcommand{\mdepth}{\operatorname{depth}}
+\newcommand{\gldim}{\operatorname{gl\text{.}dim}}
+\newcommand{\gr}{\operatorname{gr}}
+\newcommand{\grade}{\operatorname{grade}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Nat}{\operatorname{Nat}}
+\newcommand{\Func}{\operatorname{Func}}
+\newcommand{\htone}{\operatorname{Ht1}}
+\newcommand{\der}{\operatorname{Der}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\grmod}{\operatorname{gr\text{-}Mod}}
+\newcommand{\prj}{\operatorname{Prj}}
+\newcommand{\inj}{\operatorname{Inj}}
+\newcommand{\Mod}{\operatorname{Mod}}
+\newcommand{\pgrade}{\operatorname{p\text{-}grade}}
+\newcommand{\fmod}{\operatorname{mod}}
+\newcommand{\fp}{\operatorname{fp}}
+\newcommand{\tot}{\operatorname{Tot}}
+\newcommand{\G}{\operatorname{G}}
+\newcommand{\bigrank}{\operatorname{big\ rank}}
+\newcommand{\wdim}{\operatorname{w\text{.}dim}}
+\newcommand{\fprjdim}{\operatorname{f\text{.}gl\text{.}dim}}
+\newcommand{\wgldim}{\operatorname{w\text{.}gl\text{.}dim}}
+\newcommand{\fdim}{\operatorname{f\text{.}dim}}
+%%%%%
+%%%%%一時的な措置？科研費LaTeXと衝突
+\@ifundefined{soc}
+  {\newcommand{\soc}{\operatorname{Soc}}}
+  {\newcommand{\socle}{\operatorname{Soc}}
+  \PackageWarning{askw-math}{\protect\soc\space is defined by KAKENHI LaTeX. So I define \protect\socle\space instead.}}
+%%%%%
+
+\newcommand{\middleoplus}{\mathchar"134C{}}
+
+\let\midoplus\middleoplus
+
+\newcommand{\newmax}{\mathop\textrm{max}\limits}
+\newcommand{\newmin}{\mathop\textrm{min}\limits}
+\newcommand{\newsup}{\mathop\textrm{sup}\limits}
+\newcommand{\newinf}{\mathop\textrm{inf}\limits}
+
+\newcommand{\ilim}[1][\relax]{%
+  \def\ilim@chk{#1}%
+  \@xp\ifx\ilim@chk\relax
+    \varinjlim
+  \else
+    \mathop{\varinjlim}\limits_{#1}%
+  \fi}
+\newcommand{\plim}[1][\relax]{%
+  \def\plim@chk{#1}%
+  \@xp\ifx\plim@chk\relax
+    \varprojlim
+  \else
+    \mathop{\varprojlim}\limits_{#1}%
+  \fi}
+
+\newcommand{\opcat}[1]{\mathscr{#1}^{\mathrm{op}}}
+
+\@ifundefined{C}{\newcommand{\C}{\mathbb{C}\PackageWarning{askw-math}{Use \protect\Co\space instead \protect\C\space.}} %%%LuaTeX ではhyperrefと衝突！
+}{}
+
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Co}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+
+\newcommand{\oka}[1][O]{%%%% mathrsfsが読み込まれていない可能性を考慮
+  \ifx\mathscr\@undefined
+    \PackageError{askw-math}{\protect\oka\space needs to be loaded mathrsfs package.}\@ehd
+  \else
+    \mathscr{#1}%
+  \fi
+}
+
+\newcommand{\ideal}[1]{\mathfrak{#1}}
+
+\@ifundefined{masyulengtha}{\newlength\masyulengtha}{}
+\@ifundefined{masyulengthb}{\newlength\masyulengthb}{}
+\@ifundefined{masyulengthc}{\newlength\masyulengthc}{}
+%</askw-math>
+%    \end{macrocode}
+%
+%\section{\textsf{askw-note.sty}の実装}
+% ノートの体裁です．以前の\texttt{adjustmentforme.sty}にあたります．
+%    \begin{macrocode}
+%<*askw-note>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{askw-note}[2026/12/22 v3.0 Layout of my lecture notes]
+
+%% 日付を指定するのは，TeX のツリーに残った古い askw.sty が
+%% 読まれたときに警告を出すためである．
+\RequirePackage{askw}[2026/12/22]
+\RequirePackage{askw-math}[2026/12/22]
+
+\askwoption{thmlinebreak,thmnumber=3,dottedtoc,sectionmark}
+
+\def\thepart{\arabic{part}}
+
+\c@tocdepth=\@ne
+
+\@addtoreset{section}{part}
+\@addtoreset{equation}{section}
+
+\newtheoremstyle{m@syustyle}{}{}{\normalfont}{}{\normalfont}{}{ }{}
+\newtheoremstyle{exerstyle}{}{}{\normalfont}{}{\bfseries}{．}{ }{}
+
+\theoremstyle{m@syustyle}
+\makethm{defi}{定義}
+\makethm{prop}[defi]{命題}
+\makethm{thm}[defi]{定理}
+\makethm{cor}[defi]{系}
+\makethm{lem}[defi]{補題}
+\makethm{surex}[defi]{例}
+\newtheorem{ex}[defi]{例}
+\makethm{axi}{公理}
+\makethm{conj}[defi]{予想}
+\makethm{ques}{問題}
+\makethm*{ques*}{問題}
+\makethm{fact}[defi]{事実}
+\makethm{defiprop}[defi]{定義--命題}
+
+\theoremstyle{exerstyle}
+\newtheorem{exer}{問}
+\newtheorem{note}{記法}
+\@addtoreset{exer}{part}
+\newtheorem*{rem}{注意}
+\newtheorem{obs}[defi]{注意} %番号あり
+\newtheorem{const}[defi]{構成}
+\newtheorem{prob}{問題}
+\newtheorem*{prob*}{問題}
+
+\thmnumonly{exer}
+\thmnumonly{note}
+\thmnumonly{prob}
+\thmnumonly{prob*}
+\theoremstyle{plain}
+
+\AtBeginDocument{
+  \def\figurename{Figure.}
+  \def\tablename{Table.}
+  \def\abstractname{Abstract}
+  \def\postpartname{章}
+
+  \def\proofname{\textbf{証明}}
+  \def\qedsymbol{（証明終）}%Zenkaku
+}
+
+\setmytitle{author={安藤 遼哉},date=}
+
+\@ifpackageloaded{amssymb}
+{\DeclareSymbolFontAlphabet{\mathbb}{AMSb}}{}
+
+%%\newcommand{\uml}[1]{\"#1}
+
+\@ifundefined{plainifnotempty}{}{
+  \renewcommand{\plainifnotempty}{\relax}
+}
+
+\renewcommand{\headfont}{\gtfamily\bfseries}
+
+\newcounter{quote}
+\@addtoreset{quote}{part}
+\newenvironment{thm-quote}[1][]{%
+  \addtocounter{defi}{1}%
+  \m@syu@href
+  \ifnum\c@quote<\z@
+  \addtocounter{quote}{2}%
+  \else
+  \addtocounter{quote}{1}%
+  \fi
+  \protected@edef\@currentlabel{定理\thedefi~\Alph{quote}}%
+  \begin{itembox}[l]{定理\textit{\thedefi~\Alph{quote}}\m@syu@thmlabel{#1}}}
+  {\end{itembox}}
+
+\AtEndPreamble{
+  \@ifpackageloaded{hyperref}{\relax}{\let\phantomsection\relax}
+}
+%</askw-note>
+%    \end{macrocode}
+%
+%\section{\textsf{askw3.sty}の実装}
+% v2.11までの名前で読み込む文書のための互換用ファイルです．
+%    \begin{macrocode}
+%<*askw3>
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{askw3}[2026/12/22 v3.0 Compatibility wrapper for askw]
+
+\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{askw}}
+\ProcessOptions\relax
+\RequirePackage{askw}[2026/12/22]
+\@ifundefined{masyulengtha}{\newlength\masyulengtha}{}
+\@ifundefined{masyulengthb}{\newlength\masyulengthb}{}
+\@ifundefined{masyulengthc}{\newlength\masyulengthc}{}
 %</askw3>
 %    \end{macrocode}
+%
 % \Finale
 \endinput

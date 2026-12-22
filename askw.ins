@@ -1,4 +1,20 @@
-%%% askw3.ins
+%%% askw.ins
 \input docstrip.tex
-\generate{\file{askw3.sty}{\from{askw3.dtx}{askw3}}}
+\keepsilent
+\askforoverwritefalse
+\preamble
+
+Copyright (c) 2017-2026 Ryoya Ando
+https://github.com/ryoya9826/askw3-dtx
+
+This work is released under the MIT License.
+See the file LICENSE for the full license text.
+
+\endpreamble
+\generate{%
+  \file{askw.sty}{\from{askw.dtx}{askw}}%
+  \file{askw-math.sty}{\from{askw.dtx}{askw-math}}%
+  \file{askw-note.sty}{\from{askw.dtx}{askw-note}}%
+  \file{askw3.sty}{\from{askw.dtx}{askw3}}%
+}
 \endbatchfile
