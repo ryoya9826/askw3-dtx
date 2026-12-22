@@ -1,21 +1,14 @@
+%% askw-math.sty
 %%
-%% This is file `askw-math.sty',
-%% generated with the docstrip utility.
+%% 数学記号の短い名前のひな形である．文書と同じフォルダに写し，自由に書き換えて使う．
+%% 本体の askw.sty は書き換えず，変えたいことはこのファイルに書く．
 %%
-%% The original source files were:
-%%
-%% askw.dtx  (with options: `askw-math')
-%% 
 %% Copyright (c) 2017-2026 Ryoya Ando
 %% https://github.com/ryoya9826/askw3-dtx
-%% 
 %% This work is released under the MIT License.
-%% See the file LICENSE for the full license text.
-%% 
-
-%%-->
+%%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw-math}[2026/12/22 v3.0 Short names for math symbols]
+\ProvidesPackage{askw-math}
 
 \RequirePackage{amsmath,amssymb}
 
@@ -160,6 +153,5 @@
 \@ifundefined{masyulengtha}{\newlength\masyulengtha}{}
 \@ifundefined{masyulengthb}{\newlength\masyulengthb}{}
 \@ifundefined{masyulengthc}{\newlength\masyulengthc}{}
+
 \endinput
-%%
-%% End of file `askw-math.sty'.

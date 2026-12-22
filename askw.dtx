@@ -1,7 +1,7 @@
 % 
 % ^^A askw.dtx
 %
-% \CheckSum{3294}
+% \CheckSum{2801}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -9,7 +9,7 @@
 % \changes{v2.0}{2020/05/01}{Add makethm, surrounded theorem environment}
 % \changes{v2.1}{2021/03/10}{Add namelabelOP}
 % \changes{v2.11}{2021/05/14}{Bug fix}
-% \changes{v3.0}{2026/12/22}{Merge askw.sty and askw3.sty. Add askw-math.sty and askw-note.sty}
+% \changes{v3.0}{2026/12/22}{Merge askw.sty and askw3.sty. Add templates}
 %
 % \title{askw package~v3.0}
 % \author{Ryoya ANDO \thanks{twitter:@Reincarnatorsan, \protect\url{https://ryoya9826.github.io/}}}
@@ -61,7 +61,7 @@
 %\subsubsection*{v2.11, 2021/05/14}
 %hyperrefまわりのバグを修正．
 %\subsubsection*{v3.0, 2026/12/22}
-%枝分かれしていた\textsf{askw.sty}と\textsf{askw3.sty}を\textsf{askw.sty}に統合．数学記号を\textsf{askw-math.sty}に，ノートの体裁を\textsf{askw-note.sty}に分けて追加．ライセンスをMITに変更．
+%枝分かれしていた\textsf{askw.sty}と\textsf{askw3.sty}を\textsf{askw.sty}に統合．数学記号とノートの体裁のひな形を追加．ライセンスをMITに変更．
 %
 %v2.11から動作が変わるのは次の点です．
 %\begin{itemize}
@@ -76,12 +76,12 @@
 %\end{itemize}
 %あわせて，\cs{eqvlabelset}がエラーになる不具合と，版の情報が出力されない不具合を修正．
 %\subsection{Files}
-%\texttt{askw.dtx}から次の4つのファイルを生成します．
+%本体の\textsf{askw.sty}と，文書ごとに書き換えるひな形に分かれています．本体は\texttt{askw.dtx}から生成するので，直接は書き換えないでください．カスタマイズしたいときは，ひな形を文書と同じフォルダに写して編集します．
 %\begin{itemize}
 %	\item \textsf{askw.sty}：本体．
-%	\item \textsf{askw-math.sty}：数学記号の短い名前．\cs{R}や\cs{E}のような短い名前を多数定義するので，本体からは読み込みません．単独でも使えます．
-%	\item \textsf{askw-note.sty}：筆者のノートの体裁．上の2つを読み込むので，|\usepackage{askw-note}|の1行で済みます．
-%	\item \textsf{askw3.sty}：v2.11までの名前で読み込むための互換用ファイル．
+%	\item \textsf{askw3.sty}：v2.11までの名前で読み込むための互換用ファイル．\texttt{askw.dtx}から生成します．
+%	\item \texttt{template/askw-math.sty}：数学記号の短い名前のひな形．本体がなくても使えます．
+%	\item \texttt{template/askw-note.sty}：ノートの体裁のひな形．本体と\textsf{askw-math.sty}を読み込みます．
 %\end{itemize}
 %\subsection{Introduction}
 % このパッケージは拡張された定理環境を提供し，またいくつかの簡単なマクロを提供するものです．本パッケージは内部で xkeyval, amsmath, amssymb, amsthm, ascmac, bxghost, iftex, etoolbox パッケージを読み込みます． v1.1ではtlarrayパッケージを要求していましたが， tlarrayパッケージの作者がDEPRECATEDにしたのに伴い本パッケージでも使用を取りやめましたので入手する必要はありません，また後述するオプション\quo{links}を有効にした場合，hyperrefパッケージ，場合によりpxjahyperパッケージを読み込みます（本オプションは廃止予定です）．
@@ -418,11 +418,12 @@
 %  を出力します．
 %
 %
-%\subsection{askw-math}
-%よく使う作用素や集合の名前を定義します．例えば\cs{spec}で$\operatorname{Spec}$，\cs{Z}で$\mathbb{Z}$，\cs{ideal}|{p}|で$\mathfrak{p}$を出力します．一覧は実装の節を参照してください．\cs{oka}と\cs{opcat}を使うには，mathrsfsパッケージなどで\cs{mathscr}を定義しておく必要があります．ほかのパッケージや文書の命令と名前が重なったときは，後から\cs{renewcommand}で定義し直してください．
+%\subsection{Templates}
+%\subsubsection{askw-math}
+%よく使う作用素や集合の名前を定義します．例えば\cs{spec}で$\operatorname{Spec}$，\cs{Z}で$\mathbb{Z}$，\cs{ideal}|{p}|で$\mathfrak{p}$を出力します．\cs{R}や\cs{E}のような短い名前が多いので，ほかのパッケージや文書の命令と重なるときは，写したファイルの定義を消すか書き換えてください．\cs{oka}と\cs{opcat}を使うには，mathrsfsパッケージなどで\cs{mathscr}を定義しておく必要があります．
 %
-%\subsection{askw-note}
-%定理環境（defi, prop, thm, cor, lem, ex, exerなど），番号の付け方，見出しと目次の書式，著者名を設定します．hyperref, fancyhdr, tikz-cdパッケージは読み込まないので，必要に応じて先に読み込んでください．
+%\subsubsection{askw-note}
+%定理環境（defi, prop, thm, cor, lem, ex, exerなど），番号の付け方，見出しと目次の書式，著者名を設定します．\textsf{askw-math.sty}も一緒に写し，プリアンブルに|\usepackage{askw-note}|と書きます．著者名は\cs{setmytitle}で筆者のものにしてあるので，書き換えてください．hyperref, fancyhdr, tikz-cdパッケージは読み込まないので，必要に応じて先に読み込んでください．
 %
 %\StopEventually{}
 %\section{\textsf{askw.sty}の実装}
@@ -1783,257 +1784,6 @@
 %%----- Final
 \m@syu@elt
 %</askw>
-%    \end{macrocode}
-%
-%\section{\textsf{askw-math.sty}の実装}
-% 数学記号の短い名前です．以前の\texttt{m@syu@operator.tex}にあたります．
-%    \begin{macrocode}
-%<*askw-math>
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw-math}[2026/12/22 v3.0 Short names for math symbols]
-
-\RequirePackage{amsmath,amssymb}
-
-\def\m@syu@operatorloaded{loaded!}
-
-\renewcommand{\hom}{\operatorname{Hom}} %defaultでは \hom -> hom
-
-\newcommand{\rank}{\operatorname{rank}}
-\newcommand{\lt}{\operatorname{Lt}}
-\newcommand{\Le}{\operatorname{Le}}
-\newcommand{\lc}{\operatorname{Lc}}
-\newcommand{\card}{\operatorname{Card}}
-\newcommand{\z}{\operatorname{z}}
-\newcommand{\Mn}{\operatorname{M}_n}
-\newcommand{\gln}{\operatorname{GL}_n}
-\newcommand{\sgn}{\operatorname{sgn}}
-\newcommand{\orb}{\operatorname{Orb}}
-\newcommand{\emb}{\operatorname{Emb}}
-\newcommand{\aut}{\operatorname{Aut}}
-\newcommand{\im}{\operatorname{Im}}
-\newcommand{\map}{\operatorname{Map}}
-\newcommand{\gal}{\operatorname{Gal}}
-\newcommand{\hess}{\operatorname{Hess}}
-\newcommand{\Int}{\operatorname{Int}}
-\newcommand{\Frac}{\operatorname{Frac}}
-\newcommand{\nil}{\operatorname{nil}}
-\newcommand{\rad}{\operatorname{rad}}
-\newcommand{\cl}{\operatorname{Cl}}
-\newcommand{\Tor}{\operatorname{Tor}}
-\newcommand{\Ext}{\operatorname{Ext}}
-\newcommand{\ann}{\operatorname{Ann}}
-\newcommand{\bil}{\operatorname{Bil}}
-\newcommand{\spec}{\operatorname{Spec}}
-\newcommand{\spm}{\operatorname{Spm}}
-\newcommand{\ass}{\operatorname{Ass}}
-\newcommand{\supp}{\operatorname{Supp}}
-\newcommand{\ob}{\operatorname{Ob}}
-\newcommand{\pic}{\operatorname{Pic}}
-\newcommand{\ord}{\operatorname{ord}}
-\newcommand{\codim}{\operatorname{codim}}
-\newcommand{\Div}{\operatorname{Div}}
-\newcommand{\clg}{\operatorname{Cl}}
-\newcommand{\idht}{\operatorname{ht}}
-\newcommand{\coht}{\operatorname{coht}}
-\newcommand{\trdeg}{\operatorname{tr\text{.}deg}}
-\newcommand{\emdim}{\operatorname{em\text{.}dim}}
-\newcommand{\spa}{\operatorname{sp}}
-\newcommand{\proj}{\operatorname{Proj}}
-\newcommand{\id}{\operatorname{id}}
-\newcommand{\coker}{\operatorname{Coker}}
-\newcommand{\coim}{\operatorname{Coim}}
-\newcommand{\Ch}{\operatorname{Ch}}
-\newcommand{\coch}{\operatorname{CoCh}}
-\newcommand{\mult}{\operatorname{mult}}
-\newcommand{\cacl}{\operatorname{CaCl}}
-\newcommand{\Min}{\operatorname{Min}}
-\newcommand{\Max}{\operatorname{Max}}
-\newcommand{\Char}{\operatorname{Char}}
-\newcommand{\prjdim}{\operatorname{prj\text{.}dim}}
-\newcommand{\injdim}{\operatorname{inj\text{.}dim}}
-\newcommand{\E}{E}%%松村，BHは斜体にしている
-\newcommand{\mdepth}{\operatorname{depth}}
-\newcommand{\gldim}{\operatorname{gl\text{.}dim}}
-\newcommand{\gr}{\operatorname{gr}}
-\newcommand{\grade}{\operatorname{grade}}
-\newcommand{\pr}{\operatorname{pr}}
-\newcommand{\End}{\operatorname{End}}
-\newcommand{\Nat}{\operatorname{Nat}}
-\newcommand{\Func}{\operatorname{Func}}
-\newcommand{\htone}{\operatorname{Ht1}}
-\newcommand{\der}{\operatorname{Der}}
-\newcommand{\tr}{\operatorname{Tr}}
-\newcommand{\grmod}{\operatorname{gr\text{-}Mod}}
-\newcommand{\prj}{\operatorname{Prj}}
-\newcommand{\inj}{\operatorname{Inj}}
-\newcommand{\Mod}{\operatorname{Mod}}
-\newcommand{\pgrade}{\operatorname{p\text{-}grade}}
-\newcommand{\fmod}{\operatorname{mod}}
-\newcommand{\fp}{\operatorname{fp}}
-\newcommand{\tot}{\operatorname{Tot}}
-\newcommand{\G}{\operatorname{G}}
-\newcommand{\bigrank}{\operatorname{big\ rank}}
-\newcommand{\wdim}{\operatorname{w\text{.}dim}}
-\newcommand{\fprjdim}{\operatorname{f\text{.}gl\text{.}dim}}
-\newcommand{\wgldim}{\operatorname{w\text{.}gl\text{.}dim}}
-\newcommand{\fdim}{\operatorname{f\text{.}dim}}
-%%%%%
-%%%%%一時的な措置？科研費LaTeXと衝突
-\@ifundefined{soc}
-  {\newcommand{\soc}{\operatorname{Soc}}}
-  {\newcommand{\socle}{\operatorname{Soc}}
-  \PackageWarning{askw-math}{\protect\soc\space is defined by KAKENHI LaTeX. So I define \protect\socle\space instead.}}
-%%%%%
-
-\newcommand{\middleoplus}{\mathchar"134C{}}
-
-\let\midoplus\middleoplus
-
-\newcommand{\newmax}{\mathop\textrm{max}\limits}
-\newcommand{\newmin}{\mathop\textrm{min}\limits}
-\newcommand{\newsup}{\mathop\textrm{sup}\limits}
-\newcommand{\newinf}{\mathop\textrm{inf}\limits}
-
-\newcommand{\ilim}[1][\relax]{%
-  \def\ilim@chk{#1}%
-  \@xp\ifx\ilim@chk\relax
-    \varinjlim
-  \else
-    \mathop{\varinjlim}\limits_{#1}%
-  \fi}
-\newcommand{\plim}[1][\relax]{%
-  \def\plim@chk{#1}%
-  \@xp\ifx\plim@chk\relax
-    \varprojlim
-  \else
-    \mathop{\varprojlim}\limits_{#1}%
-  \fi}
-
-\newcommand{\opcat}[1]{\mathscr{#1}^{\mathrm{op}}}
-
-\@ifundefined{C}{\newcommand{\C}{\mathbb{C}\PackageWarning{askw-math}{Use \protect\Co\space instead \protect\C\space.}} %%%LuaTeX ではhyperrefと衝突！
-}{}
-
-\newcommand{\A}{\mathbb{A}}
-\newcommand{\Co}{\mathbb{C}}
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\Q}{\mathbb{Q}}
-\newcommand{\Z}{\mathbb{Z}}
-\newcommand{\N}{\mathbb{N}}
-\newcommand{\F}{\mathbb{F}}
-
-\newcommand{\oka}[1][O]{%%%% mathrsfsが読み込まれていない可能性を考慮
-  \ifx\mathscr\@undefined
-    \PackageError{askw-math}{\protect\oka\space needs to be loaded mathrsfs package.}\@ehd
-  \else
-    \mathscr{#1}%
-  \fi
-}
-
-\newcommand{\ideal}[1]{\mathfrak{#1}}
-
-\@ifundefined{masyulengtha}{\newlength\masyulengtha}{}
-\@ifundefined{masyulengthb}{\newlength\masyulengthb}{}
-\@ifundefined{masyulengthc}{\newlength\masyulengthc}{}
-%</askw-math>
-%    \end{macrocode}
-%
-%\section{\textsf{askw-note.sty}の実装}
-% ノートの体裁です．以前の\texttt{adjustmentforme.sty}にあたります．
-%    \begin{macrocode}
-%<*askw-note>
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw-note}[2026/12/22 v3.0 Layout of my lecture notes]
-
-%% 日付を指定するのは，TeX のツリーに残った古い askw.sty が
-%% 読まれたときに警告を出すためである．
-\RequirePackage{askw}[2026/12/22]
-\RequirePackage{askw-math}[2026/12/22]
-
-\askwoption{thmlinebreak,thmnumber=3,dottedtoc,sectionmark}
-
-\def\thepart{\arabic{part}}
-
-\c@tocdepth=\@ne
-
-\@addtoreset{section}{part}
-\@addtoreset{equation}{section}
-
-\newtheoremstyle{m@syustyle}{}{}{\normalfont}{}{\normalfont}{}{ }{}
-\newtheoremstyle{exerstyle}{}{}{\normalfont}{}{\bfseries}{．}{ }{}
-
-\theoremstyle{m@syustyle}
-\makethm{defi}{定義}
-\makethm{prop}[defi]{命題}
-\makethm{thm}[defi]{定理}
-\makethm{cor}[defi]{系}
-\makethm{lem}[defi]{補題}
-\makethm{surex}[defi]{例}
-\newtheorem{ex}[defi]{例}
-\makethm{axi}{公理}
-\makethm{conj}[defi]{予想}
-\makethm{ques}{問題}
-\makethm*{ques*}{問題}
-\makethm{fact}[defi]{事実}
-\makethm{defiprop}[defi]{定義--命題}
-
-\theoremstyle{exerstyle}
-\newtheorem{exer}{問}
-\newtheorem{note}{記法}
-\@addtoreset{exer}{part}
-\newtheorem*{rem}{注意}
-\newtheorem{obs}[defi]{注意} %番号あり
-\newtheorem{const}[defi]{構成}
-\newtheorem{prob}{問題}
-\newtheorem*{prob*}{問題}
-
-\thmnumonly{exer}
-\thmnumonly{note}
-\thmnumonly{prob}
-\thmnumonly{prob*}
-\theoremstyle{plain}
-
-\AtBeginDocument{
-  \def\figurename{Figure.}
-  \def\tablename{Table.}
-  \def\abstractname{Abstract}
-  \def\postpartname{章}
-
-  \def\proofname{\textbf{証明}}
-  \def\qedsymbol{（証明終）}%Zenkaku
-}
-
-\setmytitle{author={安藤 遼哉},date=}
-
-\@ifpackageloaded{amssymb}
-{\DeclareSymbolFontAlphabet{\mathbb}{AMSb}}{}
-
-%%\newcommand{\uml}[1]{\"#1}
-
-\@ifundefined{plainifnotempty}{}{
-  \renewcommand{\plainifnotempty}{\relax}
-}
-
-\renewcommand{\headfont}{\gtfamily\bfseries}
-
-\newcounter{quote}
-\@addtoreset{quote}{part}
-\newenvironment{thm-quote}[1][]{%
-  \addtocounter{defi}{1}%
-  \m@syu@href
-  \ifnum\c@quote<\z@
-  \addtocounter{quote}{2}%
-  \else
-  \addtocounter{quote}{1}%
-  \fi
-  \protected@edef\@currentlabel{定理\thedefi~\Alph{quote}}%
-  \begin{itembox}[l]{定理\textit{\thedefi~\Alph{quote}}\m@syu@thmlabel{#1}}}
-  {\end{itembox}}
-
-\AtEndPreamble{
-  \@ifpackageloaded{hyperref}{\relax}{\let\phantomsection\relax}
-}
-%</askw-note>
 %    \end{macrocode}
 %
 %\section{\textsf{askw3.sty}の実装}

@@ -1,26 +1,19 @@
+%% askw-note.sty
 %%
-%% This is file `askw-note.sty',
-%% generated with the docstrip utility.
+%% ノートの体裁のひな形である．文書と同じフォルダに写し，自由に書き換えて使う．
+%% 本体の askw.sty は書き換えず，変えたいことはこのファイルに書く．
 %%
-%% The original source files were:
-%%
-%% askw.dtx  (with options: `askw-note')
-%% 
 %% Copyright (c) 2017-2026 Ryoya Ando
 %% https://github.com/ryoya9826/askw3-dtx
-%% 
 %% This work is released under the MIT License.
-%% See the file LICENSE for the full license text.
-%% 
-
-%%-->
+%%
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw-note}[2026/12/22 v3.0 Layout of my lecture notes]
+\ProvidesPackage{askw-note}
 
 %% 日付を指定するのは，TeX のツリーに残った古い askw.sty が
 %% 読まれたときに警告を出すためである．
 \RequirePackage{askw}[2026/12/22]
-\RequirePackage{askw-math}[2026/12/22]
+\RequirePackage{askw-math}
 
 \askwoption{thmlinebreak,thmnumber=3,dottedtoc,sectionmark}
 
@@ -105,6 +98,5 @@
 \AtEndPreamble{
   \@ifpackageloaded{hyperref}{\relax}{\let\phantomsection\relax}
 }
+
 \endinput
-%%
-%% End of file `askw-note.sty'.
