@@ -1,7 +1,7 @@
 % 
 % ^^A askw.dtx
 %
-% \CheckSum{2417}
+% \CheckSum{2220}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -82,6 +82,8 @@
 %	\item 箇条書き：itemizecircle, romanitemize, circleitemize, numitemize環境と\cs{reitem}．romanitemizeの代わりにsakura，numitemizeの代わりにbracketitemizeを使ってください．
 %	\item 数式：\cs{nplace}, \cs{ntimes}, \cs{ithone}, \cs{mif}．
 %	\item askwoption：zerostart, barrenew, subsectionmark．
+%	\item パッケージオプション：links, tate（mathpart環境を含む）．hyperrefとpxjahyperは，文書の側で読み込んでください．
+%	\item \cs{setenumdepth}．階層を増やすにはenumitemパッケージなどを使ってください．
 %	\item \cs{citechange}はua-jeconパッケージに移しました．ua-jecon.styの新しい版が必要です．
 %\end{itemize}
 %\textsf{askw3.sty}から読み込んだ場合も，これらは使えません．
@@ -103,21 +105,11 @@
 %	\item \texttt{template/askw-note.sty}：ノートの体裁のひな形．本体と\textsf{askw-math.sty}を読み込みます．
 %\end{itemize}
 %\subsection{Introduction}
-% このパッケージは拡張された定理環境を提供し，またいくつかの簡単なマクロを提供するものです．本パッケージは内部で xkeyval, amsmath, amssymb, amsthm, ascmac, bxghost, iftex, etoolbox パッケージを読み込みます． v1.1ではtlarrayパッケージを要求していましたが， tlarrayパッケージの作者がDEPRECATEDにしたのに伴い本パッケージでも使用を取りやめましたので入手する必要はありません，また後述するオプション\quo{links}を有効にした場合，hyperrefパッケージ，場合によりpxjahyperパッケージを読み込みます（本オプションは廃止予定です）．
+% このパッケージは拡張された定理環境を提供し，またいくつかの簡単なマクロを提供するものです．本パッケージは内部で xkeyval, amsmath, amssymb, amsthm, ascmac, bxghost, iftex, etoolbox パッケージを読み込みます． v1.1ではtlarrayパッケージを要求していましたが， tlarrayパッケージの作者がDEPRECATEDにしたのに伴い本パッケージでも使用を取りやめましたので入手する必要はありません．
 %
 % 他のパッケージを読み込む際の順序として，hyperrefパッケージはaskw.styより先に読み込んでください．またnewtxmathパッケージ等の数式フォントに手を加えるパッケージを読み込む場合は本パッケージの後に読み込んでください．
 %
 %本パッケージはドキュメントクラスが(bx)jsarticleであるドキュメントでの使用を想定しています. bxjsarticle.clsを用いている場合は\spverb|dvi=dvipdfmx, ja=standard, japaram={units}|をオプション引数に設定して使用していると想定して設計しています（もちろんLua\TeX などのdviウェアを設定する必要のないエンジンで|dvi=dvipdfmx|指定を行う必要はありません）.
-%
-%\subsection{Package option}
-%
-% パッケージオプションを説明します．
-%\subsubsection{links}
-%
-%\textbf{本オプションは廃止予定です！本パッケージを読む込む前にhyperrefパッケージ，pxjahyperパッケージを自身で読み込ませることを推奨します．}パッケージオプション\quo{links}を指定すると，もしhyperrefパッケージが読み込まれているならば，本パッケージが提供する枠付き定理環境についてのhyperlinkを提供します．もしhyperrefパッケージを読み込んでいない場合はhydelinks,hyperfiguresオプションでhyperrefパッケージを読み込み，同様の処理を行います．またp-\TeX 系列が実行されている場合はpxjahyperを読み込みます（plautopatch パッケージとは衝突しないはずです）．
-%
-%\subsubsection{tate}
-%縦組の文書の中で，横組の枠を作るmathpart環境を定義します．p-\TeX 系ではplextパッケージを読み込みます．
 %
 %\subsection{Surrounded theorem environment}
 %\macro{makethm}
@@ -175,8 +167,6 @@
 %\subsection{Some macros}
 %\subsubsection{Macro to use in preamble}
 
-%\macro{setnumdepth}enumerate環境はネスト（入れ子に）することが可能ですが，パッケージ等で拡張していない状態では５階層以降の深さにするとエラーを出します．そこで\cs{setnumdepth}\marg{num}とすると\meta{num}階層までのネストが可能になります（このマクロは試作品であまりデバッグができていません）．
-%
 %\macro{addtoreset}単純に\LaTeX のマクロである\cs{@addtoreset}を\cs{makeatletter}下以外でも使えるようにしたものが\cs{addtoreset}です．\cs{addtoreset}\marg{counter1}\marg{counter2}のように使用し，\meta{counter1}は\meta{counter2}がインクリメントするごと（正確には\cs{stepcounter}によってインクリメントされたとき）にリセットされるようになります．
 %\subsubsection{Macro for Document}
 %\macro{part}本パッケージでは\cs{part}をjsarticle.clsに定義されているものをベースにすこし変更を加えています．単に\cs{part}\marg{part title}とするときには以前と同様の動作をしますが，省略可能引数について仕様の変更を与えています．従来の\cs{part}\oarg{toc title}\marg{part title}と同等の機能は\cs{part}\oarg{toc title}\texttt{[]}\marg{part title}とすることで得られます．単に\cs{part}\oarg{english title}\marg{part title}とすると次のようになります．
@@ -450,27 +440,21 @@
 \RequirePackage{iftex}
 \RequirePackage{etoolbox}
 
-\def\m@syu@elt{\relax}
 \def\m@syu@thmelt{\relax}
 \def\m@syu@thmtwoelt{\relax}
 \def\m@syu@thmoneelt{\relax}
 
-\def\m@syu@delete@define#1{\g@addto@macro\m@syu@elt{\let#1=\relax}}
-
 %% --------------------------------------------------------------------
 %% エラー・警告・情報の文面
 %% --------------------------------------------------------------------
-\def\@m@syu@toosmall{\PackageError{askw.sty}{The setenum argument must be 5 or more}\@ehd}
 \def\@m@syu@samename{\PackageError{askw.sty}{This person is already registered}\@ehd}
 \def\@m@syu@eqvlabel{\PackageError{askw.sty}{Use the specified argument}\@ehd}
 \def\@m@syu@nopluatexerr{\PackageError{askw.sty}{This command in only available in LuaTeX, p-TeX}\@ehd}
-\def\@m@syu@tateerr{\PackageError{askw.sty}{tate option is only available for p-TeX}\@ehd}
 \def\@m@syu@duplicateerr{\PackageError{askw.sty}{This command can be used only once}\@ehd}
 
 \def\m@syu@oldcommand#1{\PackageWarning{askw.sty}{Use of \protect#1\space is not recommended.}}
 \def\@m@syu@notnamed{\PackageWarning{askw.sty}{Person date is not registerd.}}
 \def\m@syu@fontselected#1{\PackageInfo{askw.sty}{Font ``\protect#1\space " is loaded.}}
-\def\m@syu@packageloaded#1{\PackageInfo{askw.sty}{Package ``\protect#1\space " is loaded.}}
 
 %% --------------------------------------------------------------------
 %% 共通の変数
@@ -511,26 +495,6 @@
 %% --------------------------------------------------------------------
 %% オプション：宣言
 %% --------------------------------------------------------------------
-\def\addoption#1{
-  \@xp\newif\csname if@#1\endcsname
-  \csname @#1false\endcsname
-  \DeclareOption{#1}{\csname @#1true\endcsname}
-}
-
-\m@syu@delete@define{\addoption}
-
-\long\def\optiondef#1{
-  \csname if@#1\endcsname
-    \@xp\@firstoftwo
-  \else
-    \@xp\@secondoftwo
-  \fi
-}
-\m@syu@delete@define{\optiondef}
-
-\addoption{tate}
-\addoption{links}
-
 \def\m@syu@addoption#1{%boolean switch
   \@xp\newif\csname if@#1\endcsname
   \csname @#1false\endcsname
@@ -571,69 +535,14 @@
   \fi\fi\fi
 }
 
-%%---Enable option
-\ProcessOptions
-
 %% --------------------------------------------------------------------
 %% オプション：動作
 %% --------------------------------------------------------------------
-%% links は廃止予定（互換のために残している）
-\optiondef{links}{%
-  \@ifpackageloaded{hyperref}{}{%
-    \RequirePackage[hidelinks,hyperfigures]{hyperref}%
-    \m@syu@packageloaded{hyperref}%
-  }%
-  \ifptex
-    \RequirePackage{pxjahyper}% p-TeX以外では読み込まない
-    \m@syu@packageloaded{pxjahyper}%
-  \fi
-}{}
-
 \AtEndPreamble{
 \@ifpackageloaded{hyperref}{
   \def\m@syu@href{\refstepcounter{Item}\global\protected@edef\@currentHref{Item.\arabic{Item}}}
 }{\def\m@syu@href{\relax}}
 }
-
-\optiondef{tate}{%
-  \ifptex
-    \RequirePackage{plext}
-    \m@syu@packageloaded{plext}
-    \newenvironment{mathpart}{%
-      \begin{screen}%
-        \begin{minipage}<z>{.9\textwidth}\parindent=1zw
-    }{%
-        \end{minipage}%
-      \end{screen}%
-      \hspace*{2zh}%
-    }
-  \else
-    %\@m@syu@tateerr
-    \newenvironment{mathpart}{%
-      \begin{screen}%
-        \begin{minipage}<z>{.9\textwidth}\parindent=1em
-        }{%
-        \end{minipage}%
-      \end{screen}%
-      \hspace*{2ex}%
-    }
-  \fi
-  \AtEndPreamble{%
-    \def\m@syu@mytitle#1{%
-      \ifm@syu@setmytitle
-      \else\setkeys[m@syu]{setmytitle}{}%
-      \fi
-      \begin{titlepage}
-        \vspace*{10mm}
-        \noindent{\fontsize{30pt}{48pt}\bfseries #1}
-        \vfill
-        \begin{flushright}
-          {\bfseries\huge \m@syu@author\quad\m@syu@date}
-        \end{flushright}
-      \end{titlepage}
-    }
-  }
-}{}
 
 \AtEndPreamble{
   %%%thmnumber
@@ -1177,46 +1086,6 @@
   {\askw@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
   {\end{enumerate}}
 
-\newcommand{\setenumdepth}[1]{%
-  \ifnum #1<5 \@m@syu@toosmall
-  \else
-  \m@syu=#1\relax
-  \def\list##1##2{%
-    \ifnum \@listdepth >\m@syu
-      \@toodeep
-    \else
-      \global\advance\@listdepth\@ne
-    \fi
-    \rightmargin\z@
-    \listparindent\z@
-    \itemindent\z@
-    \csname @list\romannumeral\the\@listdepth\endcsname
-    \def\@itemlabel{##1}%
-    \let\makelabel\@mklab
-    \@nmbrlistfalse
-    ##2\relax
-    \@trivlist
-    \parskip\parsep
-    \parindent\listparindent
-    \advance\linewidth -\rightmargin
-    \advance\linewidth -\leftmargin
-    \advance\@totalleftmargin \leftmargin
-    \parshape \@ne \@totalleftmargin \linewidth
-    \ignorespaces
-  }
-  \m@syu=\thr@@\relax
-  \@whilenum \m@syu<#1 \relax
-  \do{\@definecounter{enum\romannumeral\the\m@syu}%
-    \advance\m@syu\@ne}%
-  \@definecounter{enum\romannumeral\the\m@syu}%
-  \def\enumerate{%
-    \ifnum \@enumdepth >#1 \@toodeep\else
-    \advance\@enumdepth \@ne
-    \edef\@enumctr{enum\romannumeral\the\@enumdepth}\fi
-    \@ifnextchar[{\@@enum@}{\@enum@}}%
-  \fi
-}
-
 %% --------------------------------------------------------------------
 %% 同値条件の証明（eqv 環境）
 %% --------------------------------------------------------------------
@@ -1661,11 +1530,6 @@
 \newcommand{\ltext}{\Text\Text\Text\Text\Text}
 
 \newcommand{\TODO}[1][]{\PackageWarning{askw.sty}{TODO! #1}}
-
-%% --------------------------------------------------------------------
-%% 後始末
-%% --------------------------------------------------------------------
-\m@syu@elt
 %</askw>
 %    \end{macrocode}
 %

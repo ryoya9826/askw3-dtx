@@ -27,27 +27,21 @@
 \RequirePackage{iftex}
 \RequirePackage{etoolbox}
 
-\def\m@syu@elt{\relax}
 \def\m@syu@thmelt{\relax}
 \def\m@syu@thmtwoelt{\relax}
 \def\m@syu@thmoneelt{\relax}
 
-\def\m@syu@delete@define#1{\g@addto@macro\m@syu@elt{\let#1=\relax}}
-
 %% --------------------------------------------------------------------
 %% エラー・警告・情報の文面
 %% --------------------------------------------------------------------
-\def\@m@syu@toosmall{\PackageError{askw.sty}{The setenum argument must be 5 or more}\@ehd}
 \def\@m@syu@samename{\PackageError{askw.sty}{This person is already registered}\@ehd}
 \def\@m@syu@eqvlabel{\PackageError{askw.sty}{Use the specified argument}\@ehd}
 \def\@m@syu@nopluatexerr{\PackageError{askw.sty}{This command in only available in LuaTeX, p-TeX}\@ehd}
-\def\@m@syu@tateerr{\PackageError{askw.sty}{tate option is only available for p-TeX}\@ehd}
 \def\@m@syu@duplicateerr{\PackageError{askw.sty}{This command can be used only once}\@ehd}
 
 \def\m@syu@oldcommand#1{\PackageWarning{askw.sty}{Use of \protect#1\space is not recommended.}}
 \def\@m@syu@notnamed{\PackageWarning{askw.sty}{Person date is not registerd.}}
 \def\m@syu@fontselected#1{\PackageInfo{askw.sty}{Font ``\protect#1\space " is loaded.}}
-\def\m@syu@packageloaded#1{\PackageInfo{askw.sty}{Package ``\protect#1\space " is loaded.}}
 
 %% --------------------------------------------------------------------
 %% 共通の変数
@@ -88,26 +82,6 @@
 %% --------------------------------------------------------------------
 %% オプション：宣言
 %% --------------------------------------------------------------------
-\def\addoption#1{
-  \@xp\newif\csname if@#1\endcsname
-  \csname @#1false\endcsname
-  \DeclareOption{#1}{\csname @#1true\endcsname}
-}
-
-\m@syu@delete@define{\addoption}
-
-\long\def\optiondef#1{
-  \csname if@#1\endcsname
-    \@xp\@firstoftwo
-  \else
-    \@xp\@secondoftwo
-  \fi
-}
-\m@syu@delete@define{\optiondef}
-
-\addoption{tate}
-\addoption{links}
-
 \def\m@syu@addoption#1{%boolean switch
   \@xp\newif\csname if@#1\endcsname
   \csname @#1false\endcsname
@@ -148,69 +122,14 @@
   \fi\fi\fi
 }
 
-%%---Enable option
-\ProcessOptions
-
 %% --------------------------------------------------------------------
 %% オプション：動作
 %% --------------------------------------------------------------------
-%% links は廃止予定（互換のために残している）
-\optiondef{links}{%
-  \@ifpackageloaded{hyperref}{}{%
-    \RequirePackage[hidelinks,hyperfigures]{hyperref}%
-    \m@syu@packageloaded{hyperref}%
-  }%
-  \ifptex
-    \RequirePackage{pxjahyper}% p-TeX以外では読み込まない
-    \m@syu@packageloaded{pxjahyper}%
-  \fi
-}{}
-
 \AtEndPreamble{
 \@ifpackageloaded{hyperref}{
   \def\m@syu@href{\refstepcounter{Item}\global\protected@edef\@currentHref{Item.\arabic{Item}}}
 }{\def\m@syu@href{\relax}}
 }
-
-\optiondef{tate}{%
-  \ifptex
-    \RequirePackage{plext}
-    \m@syu@packageloaded{plext}
-    \newenvironment{mathpart}{%
-      \begin{screen}%
-        \begin{minipage}<z>{.9\textwidth}\parindent=1zw
-    }{%
-        \end{minipage}%
-      \end{screen}%
-      \hspace*{2zh}%
-    }
-  \else
-    %\@m@syu@tateerr
-    \newenvironment{mathpart}{%
-      \begin{screen}%
-        \begin{minipage}<z>{.9\textwidth}\parindent=1em
-        }{%
-        \end{minipage}%
-      \end{screen}%
-      \hspace*{2ex}%
-    }
-  \fi
-  \AtEndPreamble{%
-    \def\m@syu@mytitle#1{%
-      \ifm@syu@setmytitle
-      \else\setkeys[m@syu]{setmytitle}{}%
-      \fi
-      \begin{titlepage}
-        \vspace*{10mm}
-        \noindent{\fontsize{30pt}{48pt}\bfseries #1}
-        \vfill
-        \begin{flushright}
-          {\bfseries\huge \m@syu@author\quad\m@syu@date}
-        \end{flushright}
-      \end{titlepage}
-    }
-  }
-}{}
 
 \AtEndPreamble{
   %%%thmnumber
@@ -754,46 +673,6 @@
   {\askw@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
   {\end{enumerate}}
 
-\newcommand{\setenumdepth}[1]{%
-  \ifnum #1<5 \@m@syu@toosmall
-  \else
-  \m@syu=#1\relax
-  \def\list##1##2{%
-    \ifnum \@listdepth >\m@syu
-      \@toodeep
-    \else
-      \global\advance\@listdepth\@ne
-    \fi
-    \rightmargin\z@
-    \listparindent\z@
-    \itemindent\z@
-    \csname @list\romannumeral\the\@listdepth\endcsname
-    \def\@itemlabel{##1}%
-    \let\makelabel\@mklab
-    \@nmbrlistfalse
-    ##2\relax
-    \@trivlist
-    \parskip\parsep
-    \parindent\listparindent
-    \advance\linewidth -\rightmargin
-    \advance\linewidth -\leftmargin
-    \advance\@totalleftmargin \leftmargin
-    \parshape \@ne \@totalleftmargin \linewidth
-    \ignorespaces
-  }
-  \m@syu=\thr@@\relax
-  \@whilenum \m@syu<#1 \relax
-  \do{\@definecounter{enum\romannumeral\the\m@syu}%
-    \advance\m@syu\@ne}%
-  \@definecounter{enum\romannumeral\the\m@syu}%
-  \def\enumerate{%
-    \ifnum \@enumdepth >#1 \@toodeep\else
-    \advance\@enumdepth \@ne
-    \edef\@enumctr{enum\romannumeral\the\@enumdepth}\fi
-    \@ifnextchar[{\@@enum@}{\@enum@}}%
-  \fi
-}
-
 %% --------------------------------------------------------------------
 %% 同値条件の証明（eqv 環境）
 %% --------------------------------------------------------------------
@@ -1238,11 +1117,6 @@
 \newcommand{\ltext}{\Text\Text\Text\Text\Text}
 
 \newcommand{\TODO}[1][]{\PackageWarning{askw.sty}{TODO! #1}}
-
-%% --------------------------------------------------------------------
-%% 後始末
-%% --------------------------------------------------------------------
-\m@syu@elt
 \endinput
 %%
 %% End of file `askw.sty'.

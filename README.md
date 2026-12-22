@@ -39,9 +39,6 @@ tlarray パッケージへの依存関係を解消. 人名索引機能 (\namelab
 	- ascmac
 	- amsmath,amssymb,amsthm
 	- etoolbox
-* "links"オプションで読み込むパッケージ
-	- hyperref
-	- （場合により）pxjahyper
 
 ### 構成物
 
