@@ -559,12 +559,12 @@
   \fi\fi
   %%%sectionmark
   \if@sectionmark
-    \let\askw@orig@sect\@sect
+    \let\m@syu@orig@sect\@sect
     \def\@sect#1#2#3#4#5#6[#7]#8{%
-      \let\askw@orig@thesection\thesection
-      \def\thesection{\S~\askw@orig@thesection}%
-      \askw@orig@sect{#1}{#2}{#3}{#4}{#5}{#6}[{#7}]{#8}%
-      \let\thesection\askw@orig@thesection
+      \let\m@syu@orig@thesection\thesection
+      \def\thesection{\S~\m@syu@orig@thesection}%
+      \m@syu@orig@sect{#1}{#2}{#3}{#4}{#5}{#6}[{#7}]{#8}%
+      \let\thesection\m@syu@orig@thesection
     }
   \fi
   %%%dottedtoc
@@ -613,25 +613,25 @@
 %% 定理環境
 %% --------------------------------------------------------------------
 %% 枠の組み方．\askwoption{thmframe=itembox}（既定）か thmframe=tcolorbox で選ぶ．
-%%   \askw@thmbox@begin{見出し}{本文の前に実行する命令} ... \askw@thmbox@end
-\def\askw@thmframe{itembox}
+%%   \m@syu@thmbox@begin{見出し}{本文の前に実行する命令} ... \m@syu@thmbox@end
+\def\m@syu@thmframe{itembox}
 \define@key{askwoption}{thmframe}[itembox]{%
-  \@ifundefined{askw@thmbox@begin@#1}{%
+  \@ifundefined{m@syu@thmbox@begin@#1}{%
     \PackageError{askw.sty}{Unknown thmframe `#1'}{Use itembox or tcolorbox.}%
   }{%
-    \def\askw@thmframe{#1}%
-    \@nameuse{askw@thmbox@load@#1}%
+    \def\m@syu@thmframe{#1}%
+    \@nameuse{m@syu@thmbox@load@#1}%
   }%
 }
-\def\askw@thmbox@begin{\csname askw@thmbox@begin@\askw@thmframe\endcsname}
-\def\askw@thmbox@end{\csname askw@thmbox@end@\askw@thmframe\endcsname}
+\def\m@syu@thmbox@begin{\csname m@syu@thmbox@begin@\m@syu@thmframe\endcsname}
+\def\m@syu@thmbox@end{\csname m@syu@thmbox@end@\m@syu@thmframe\endcsname}
 
 %% itembox 版（ascmac）．頁をまたげない．
-\def\askw@thmbox@begin@itembox#1#2{\begin{itembox}[l]{#1#2}}
-\def\askw@thmbox@end@itembox{\end{itembox}}
+\def\m@syu@thmbox@begin@itembox#1#2{\begin{itembox}[l]{#1#2}}
+\def\m@syu@thmbox@end@itembox{\end{itembox}}
 
 %% tcolorbox 版．頁をまたげる．寸法は itembox に合わせている．
-\def\askw@thmbox@load@tcolorbox{%
+\def\m@syu@thmbox@load@tcolorbox{%
   \RequirePackage{tcolorbox}%
   \tcbuselibrary{skins,breakable}%
   \tcbset{askwthm/.style={%
@@ -645,11 +645,11 @@
       enhanced,frame hidden,colback=white,boxrule=0pt,arc=0pt,
       left=4pt,right=4pt,top=0pt,bottom=0pt,boxsep=0pt}}}%
 }
-\def\askw@thmbox@begin@tcolorbox#1#2{%
+\def\m@syu@thmbox@begin@tcolorbox#1#2{%
   %% #2 の \refstepcounter が定理の番号（\@currentlabel）を消さないように，グループに入れる
   \begin{tcolorbox}[askwthm,title={#1},before upper={\begingroup#2\endgroup}]}
 %% \@endpetrue：直後に空行がなければ字下げしない（itembox と同じ）
-\def\askw@thmbox@end@tcolorbox{\end{tcolorbox}\@endpetrue}
+\def\m@syu@thmbox@end@tcolorbox{\end{tcolorbox}\@endpetrue}
 
 \newcommand{\makethm}{\@ifstar{\makethm@star}{\makethm@nonstar}}
 \@onlypreamble{\makethm}
@@ -660,8 +660,8 @@
 
 \def\makethm@star#1#2{%
   \newenvironment{#1}[1][]{%
-    \askw@thmbox@begin{#2\m@syu@thmlabel{##1}}{}%
-  }{\askw@thmbox@end}%
+    \m@syu@thmbox@begin{#2\m@syu@thmlabel{##1}}{}%
+  }{\m@syu@thmbox@end}%
 }
 
 \def\makethm@nonstar#1{%
@@ -686,10 +686,10 @@
     \newenvironment{#1}[1][]{%
       \addtocounter{#1}{1}%
       \protected@edef\@currentlabel{#3\csname the#1\endcsname}%
-      \askw@thmbox@begin
+      \m@syu@thmbox@begin
         {#3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}}%
         {\m@syu@href}%
-      }{\askw@thmbox@end}%
+      }{\m@syu@thmbox@end}%
     }{%
     \PackageError{askw.sty}{'#1' environment is already defined}\@eha
     }%
@@ -699,10 +699,10 @@
     \newenvironment{#1}[1][]{%
       \addtocounter{#2}{1}%
       \protected@edef\@currentlabel{#3\csname the#2\endcsname}%
-      \askw@thmbox@begin
+      \m@syu@thmbox@begin
         {#3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}}%
         {\m@syu@href}%
-      }{\askw@thmbox@end}%
+      }{\m@syu@thmbox@end}%
     }%
   \fi
 }
@@ -794,7 +794,7 @@
 }
 
 %% proof と answer の共通部分．#1: 見出し，#2: 見出しの句点，#3: 追加の設定
-\def\askw@proof@begin#1#2#3{%
+\def\m@syu@proof@begin#1#2#3{%
   \pushQED{\qed}%
   \normalfont \topsep6\p@\@plus6\p@\relax
   \trivlist
@@ -810,16 +810,16 @@
   \fi
   {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
 }
-\def\askw@proof@end{\popQED\endtrivlist\@endpefalse}
+\def\m@syu@proof@end{\popQED\endtrivlist\@endpefalse}
 
 \renewenvironment{proof}[1][\proofname]{%
-  \askw@proof@begin{#1}{\m@syu@afterpunct}{}%
-}{\askw@proof@end}
+  \m@syu@proof@begin{#1}{\m@syu@afterpunct}{}%
+}{\m@syu@proof@end}
 
 \newenvironment{answer}[1][\textbf{解答}]{%
   \def\qedsymbol{（解答終）}%
-  \askw@proof@begin{#1}{\textbf{．}}{\interlinepenalty\@M}%
-}{\askw@proof@end}
+  \m@syu@proof@begin{#1}{\textbf{．}}{\interlinepenalty\@M}%
+}{\m@syu@proof@end}
 
 %% --------------------------------------------------------------------
 %% 部の見出しと番号
@@ -1057,33 +1057,33 @@
 %%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
 %% enumerate を始め，いまの階層の番号の形を決める．\ref の出力も同じ形になる．
 %% #1: 番号の形（##1 がカウンタ），#2: 見出しだけに付ける句点
-\def\askw@enum@begin#1#2{%
+\def\m@syu@enum@begin#1#2{%
   \begin{enumerate}%
-  \def\askw@enum@form##1{#1}%
-  \edef\askw@enum@ctr{enum\romannumeral\the\@enumdepth}%
-  \@xp\edef\csname the\askw@enum@ctr\endcsname{%
-    \unexpanded\@xp\@xp\@xp{\@xp\askw@enum@form\csname c@\askw@enum@ctr\endcsname}}%
-  \@xp\edef\csname label\askw@enum@ctr\endcsname{%
-    \@xp\@nx\csname the\askw@enum@ctr\endcsname#2}%
+  \def\m@syu@enum@form##1{#1}%
+  \edef\m@syu@enum@ctr{enum\romannumeral\the\@enumdepth}%
+  \@xp\edef\csname the\m@syu@enum@ctr\endcsname{%
+    \unexpanded\@xp\@xp\@xp{\@xp\m@syu@enum@form\csname c@\m@syu@enum@ctr\endcsname}}%
+  \@xp\edef\csname label\m@syu@enum@ctr\endcsname{%
+    \@xp\@nx\csname the\m@syu@enum@ctr\endcsname#2}%
 }
 
 \newenvironment{sakura}
-  {\askw@enum@begin{(\romannumeral##1)}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{(\romannumeral##1)}{}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \newenvironment{bracketitemize}
-  {\askw@enum@begin{$({\number##1})$}{}\setlength{\parindent}{1em}}
+  {\m@syu@enum@begin{$({\number##1})$}{}\setlength{\parindent}{1em}}
   {\end{enumerate}}
 
 \@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
 }{
   \newenvironment{step}
-    {\askw@enum@begin{Step~\number##1}{.}\setlength{\parindent}{1em}}
+    {\m@syu@enum@begin{Step~\number##1}{.}\setlength{\parindent}{1em}}
     {\end{enumerate}}
 }
 
 \newenvironment{defiterm}[2][0em]
-  {\askw@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
+  {\m@syu@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
   {\end{enumerate}}
 
 %% --------------------------------------------------------------------
@@ -1197,24 +1197,24 @@
 %% 以前の overload.sty の終端記号 \delimend は，あってもなくてもよい．
 \@ifundefined{delimend}{\protected\def\delimend{}}{}
 \newcommand\spanned{}% 定義済みならエラーにする
-\protected\def\spanned{\@ifnextchar[{\askw@spanned@opt}{\askw@spanned@}}
-\def\askw@spanned@opt[#1]#2{\askw@spanned@two{#2}{#1}}
-\def\askw@spanned@{\@ifnextchar\delimend{}{\askw@spanned@one}}
+\protected\def\spanned{\@ifnextchar[{\m@syu@spanned@opt}{\m@syu@spanned@}}
+\def\m@syu@spanned@opt[#1]#2{\m@syu@spanned@two{#2}{#1}}
+\def\m@syu@spanned@{\@ifnextchar\delimend{}{\m@syu@spanned@one}}
 %% 2つめの引数は直後に { があるときだけ読む（間に空白があれば読まない）
-\def\askw@spanned@one#1{%
-  \def\askw@spanned@arg{#1}%
-  \futurelet\askw@spanned@next\askw@spanned@check
+\def\m@syu@spanned@one#1{%
+  \def\m@syu@spanned@arg{#1}%
+  \futurelet\m@syu@spanned@next\m@syu@spanned@check
 }
-\def\askw@spanned@check{%
-  \ifx\askw@spanned@next\bgroup
+\def\m@syu@spanned@check{%
+  \ifx\m@syu@spanned@next\bgroup
     \@xp\@firstoftwo
   \else
     \@xp\@secondoftwo
   \fi
-  {\@xp\askw@spanned@two\@xp{\askw@spanned@arg}}%
-  {\left\langle \askw@spanned@arg \right\rangle}%
+  {\@xp\m@syu@spanned@two\@xp{\m@syu@spanned@arg}}%
+  {\left\langle \m@syu@spanned@arg \right\rangle}%
 }
-\def\askw@spanned@two#1#2{\left\langle #1\mathrel{}\middle|\mathrel{}#2\right\rangle}
+\def\m@syu@spanned@two#1#2{\left\langle #1\mathrel{}\middle|\mathrel{}#2\right\rangle}
 
 \newcommand{\nitem}{\@ifnextchar<{\@nitem@}{\def\nitem@temp{1}\@nitem}}
 
