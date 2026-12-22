@@ -31,7 +31,6 @@
 \def\m@syu@thmelt{\relax}
 \def\m@syu@thmtwoelt{\relax}
 \def\m@syu@thmoneelt{\relax}
-\def\m@syu@zero@elt{\relax}
 
 \def\m@syu@delete@define#1{\g@addto@macro\m@syu@elt{\let#1=\relax}}
 
@@ -47,7 +46,6 @@
 
 \def\m@syu@oldcommand#1{\PackageWarning{askw.sty}{Use of \protect#1\space is not recommended.}}
 \def\@m@syu@notnamed{\PackageWarning{askw.sty}{Person date is not registerd.}}
-\def\@m@syu@alreadytitlesetted{\PackageWarning{askw.sty}{Title data are already setted, but I updated them.}}
 \def\m@syu@fontselected#1{\PackageInfo{askw.sty}{Font ``\protect#1\space " is loaded.}}
 \def\m@syu@packageloaded#1{\PackageInfo{askw.sty}{Package ``\protect#1\space " is loaded.}}
 
@@ -61,8 +59,6 @@
 \newcount\m@syu@name
 \newcount\m@syu@sort@length
 \newcount\c@m@syu@eqv
-\newcount\c@m@syu@cite
-\newcount\c@m@syu@cite@
 
 \newlength\m@syu@length
 \newlength\m@syu@length@
@@ -121,9 +117,6 @@
 }
 
 \m@syu@addoption{thmlinebreak}
-\m@syu@addoption{barrenew}
-\m@syu@addoption{subsectionmark}
-\m@syu@addoption{zerostart}
 \m@syu@addoption{dottedtoc}
 \m@syu@addoption{sectionmark}
 
@@ -172,8 +165,6 @@
     \m@syu@packageloaded{pxjahyper}%
   \fi
 }{}
-
-\AtEndPreamble{\if@barrenew\let\bar\overline\fi}
 
 \AtEndPreamble{
 \@ifpackageloaded{hyperref}{
@@ -234,66 +225,14 @@
       \def\theequation{\arabic{equation}}
       \m@syu@thmoneelt
   \fi\fi
-  %%%zerostart
-  \if@zerostart
-    \c@figure=\m@ne
-    \c@table=\m@ne
-    \c@footnote=\m@ne
-    \c@section=\m@ne
-    \@ifundefined{c@chapter}{}{\c@chapter=\m@ne}
-    \@ifundefined{c@part}{}{\c@part=\m@ne}
-    \def\@stpelt#1{\global \csname c@#1\endcsname -2\stepcounter {#1}}
-    \m@syu@zero@elt
-  \fi
   %%%sectionmark
   \if@sectionmark
+    \let\askw@orig@sect\@sect
     \def\@sect#1#2#3#4#5#6[#7]#8{%
-      \if@subsectionmark
-        \@xp\let\@xp\m@syu@tempa\csname the#1\endcsname
-        \@xp\def\csname the#1\endcsname{\S~\m@syu@tempa}%
-      \else
-        \let\m@syu@tempa\thesection
-        \def\thesection{\S~\m@syu@tempa}%
-      \fi
-      \ifnum #2>\c@secnumdepth
-        \let\@svsec\@empty
-      \else
-        \refstepcounter{#1}%
-        \protected@edef\@svsec{\@seccntformat{#1}\relax}%
-      \fi
-      \@tempskipa #5\relax
-      \ifdim \@tempskipa<\z@
-        \def\@svsechd{%
-        #6{\hskip #3\relax
-          \@svsec #8}%
-        \csname #1mark\endcsname{#7}%
-        \addcontentsline{toc}{#1}{%
-        \ifnum #2>\c@secnumdepth \else
-          \protect\numberline{\csname the#1\endcsname}%
-        \fi
-        #7}}%目次にフルネームを載せるなら #8
-      \else
-        \begingroup
-          \interlinepenalty\@M
-          #6{%
-          \@hangfrom{\hskip #3\relax\@svsec}%
-          #8\@@par}%
-        \endgroup
-        \csname #1mark\endcsname{#7}%
-        \addcontentsline{toc}{#1}{%
-          \ifnum #2>\c@secnumdepth \else
-            \protect\numberline{\csname the#1\endcsname}%
-          \fi
-        #7}% 目次にフルネームを載せるならここは #8
-      \fi
-      \if@subsectionmark
-        \@xp\let\csname the#1\endcsname\m@syu@tempa
-        \let\m@syu@tempa\relax
-      \else
-        \let\thesection\m@syu@tempa
-        \let\m@syu@tempa\relax
-      \fi
-      \@xsect{#5}%
+      \let\askw@orig@thesection\thesection
+      \def\thesection{\S~\askw@orig@thesection}%
+      \askw@orig@sect{#1}{#2}{#3}{#4}{#5}{#6}[{#7}]{#8}%
+      \let\thesection\askw@orig@thesection
     }
   \fi
   %%%dottedtoc
@@ -341,6 +280,45 @@
 %% --------------------------------------------------------------------
 %% 定理環境
 %% --------------------------------------------------------------------
+%% 枠の組み方．\askwoption{thmframe=itembox}（既定）か thmframe=tcolorbox で選ぶ．
+%%   \askw@thmbox@begin{見出し}{本文の前に実行する命令} ... \askw@thmbox@end
+\def\askw@thmframe{itembox}
+\define@key{askwoption}{thmframe}[itembox]{%
+  \@ifundefined{askw@thmbox@begin@#1}{%
+    \PackageError{askw.sty}{Unknown thmframe `#1'}{Use itembox or tcolorbox.}%
+  }{%
+    \def\askw@thmframe{#1}%
+    \@nameuse{askw@thmbox@load@#1}%
+  }%
+}
+\def\askw@thmbox@begin{\csname askw@thmbox@begin@\askw@thmframe\endcsname}
+\def\askw@thmbox@end{\csname askw@thmbox@end@\askw@thmframe\endcsname}
+
+%% itembox 版（ascmac）．頁をまたげない．
+\def\askw@thmbox@begin@itembox#1#2{\begin{itembox}[l]{#1#2}}
+\def\askw@thmbox@end@itembox{\end{itembox}}
+
+%% tcolorbox 版．頁をまたげる．寸法は itembox に合わせている．
+\def\askw@thmbox@load@tcolorbox{%
+  \RequirePackage{tcolorbox}%
+  \tcbuselibrary{skins,breakable}%
+  \tcbset{askwthm/.style={%
+    enhanced jigsaw,breakable,pad at break=6pt,
+    colback=white,colframe=black,coltitle=black,fonttitle=\normalfont,
+    boxrule=.8pt,arc=10pt,
+    left=9.2pt,right=9.2pt,top=11.4pt,bottom=9.2pt,boxsep=0pt,
+    before skip balanced=2pt,after skip balanced=5pt,
+    attach boxed title to top left={xshift=16pt,yshift*=-\tcboxedtitleheight/2},
+    boxed title style={%
+      enhanced,frame hidden,colback=white,boxrule=0pt,arc=0pt,
+      left=4pt,right=4pt,top=0pt,bottom=0pt,boxsep=0pt}}}%
+}
+\def\askw@thmbox@begin@tcolorbox#1#2{%
+  %% #2 の \refstepcounter が定理の番号（\@currentlabel）を消さないように，グループに入れる
+  \begin{tcolorbox}[askwthm,title={#1},before upper={\begingroup#2\endgroup}]}
+%% \@endpetrue：直後に空行がなければ字下げしない（itembox と同じ）
+\def\askw@thmbox@end@tcolorbox{\end{tcolorbox}\@endpetrue}
+
 \newcommand{\makethm}{\@ifstar{\makethm@star}{\makethm@nonstar}}
 \@onlypreamble{\makethm}
 
@@ -350,8 +328,8 @@
 
 \def\makethm@star#1#2{%
   \newenvironment{#1}[1][]{%
-    \begin{itembox}[l]{#2\m@syu@thmlabel{##1}}
-    }{\end{itembox}}%
+    \askw@thmbox@begin{#2\m@syu@thmlabel{##1}}{}%
+  }{\askw@thmbox@end}%
 }
 
 \def\makethm@nonstar#1{%
@@ -373,15 +351,13 @@
     \g@addto@macro\m@syu@thmoneelt{%
       \@xp\def\csname the#1\endcsname{\arabic{#1}}%
       \@addtoreset{#1}{section}}%
-    \g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
     \newenvironment{#1}[1][]{%
       \addtocounter{#1}{1}%
       \protected@edef\@currentlabel{#3\csname the#1\endcsname}%
-      \begin{itembox}[l]{%
-        #3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}%
-        \m@syu@href}%
-
-      }{\end{itembox}}%
+      \askw@thmbox@begin
+        {#3\m@syu@punct\textit{\csname the#1\endcsname}\m@syu@thmlabel{##1}}%
+        {\m@syu@href}%
+      }{\askw@thmbox@end}%
     }{%
     \PackageError{askw.sty}{'#1' environment is already defined}\@eha
     }%
@@ -391,10 +367,10 @@
     \newenvironment{#1}[1][]{%
       \addtocounter{#2}{1}%
       \protected@edef\@currentlabel{#3\csname the#2\endcsname}%
-      \begin{itembox}[l]{%
-          #3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}%
-          \m@syu@href}%
-        }{\end{itembox}}%
+      \askw@thmbox@begin
+        {#3\textit{\csname the#2\endcsname}\m@syu@thmlabel{##1}}%
+        {\m@syu@href}%
+      }{\askw@thmbox@end}%
     }%
   \fi
 }
@@ -424,7 +400,6 @@
   \g@addto@macro\m@syu@thmoneelt{%
     \@xp\def\csname the#1\endcsname{\arabic{#1}}%
     \@addtoreset{#1}{section}}%
-  \g@addto@macro\m@syu@zero@elt{\setcounter{#1}{-1}}%
   \toks@{#2}%
   \@xp\xdef\csname#1\endcsname{%
     \@nx\@thm{%
@@ -486,45 +461,33 @@
    \fi
 }
 
-\renewenvironment{proof}[1][\proofname]{%
+%% proof と answer の共通部分．#1: 見出し，#2: 見出しの句点，#3: 追加の設定
+\def\askw@proof@begin#1#2#3{%
   \pushQED{\qed}%
   \normalfont \topsep6\p@\@plus6\p@\relax
   \trivlist
-  %\interlinepenalty\@M
+  #3%
   \@itempenalty\@M
   \item[\hskip\labelsep
   \itshape
-  #1\@addpunct{\m@syu@afterpunct}]\quad
+  #1\@addpunct{#2}]\quad
   \if@thmlinebreak
     \@xp\@firstoftwo
   \else
     \@xp\@secondoftwo
   \fi
   {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
-}{\popQED\endtrivlist\@endpefalse}
+}
+\def\askw@proof@end{\popQED\endtrivlist\@endpefalse}
+
+\renewenvironment{proof}[1][\proofname]{%
+  \askw@proof@begin{#1}{\m@syu@afterpunct}{}%
+}{\askw@proof@end}
 
 \newenvironment{answer}[1][\textbf{解答}]{%
-  \let\m@syu@qed\qedsymbol
   \def\qedsymbol{（解答終）}%
-  \def\proofname@{#1}%
-  \pushQED{\qed}%
-  \normalfont \topsep6\p@\@plus6\p@\relax
-  \trivlist
-  \interlinepenalty\@M
-  \@itempenalty\@M
-  \item[\hskip\labelsep
-  \itshape
-  #1\@addpunct{\textbf{．}}]\quad
-  \if@thmlinebreak
-    \@xp\@firstoftwo
-  \else
-    \@xp\@secondoftwo
-  \fi
-  {\@ifnextchar\begin{\item}{\setlength{\itemindent}{1em}\item}}{}%
-}{%
-  \popQED\endtrivlist\@endpefalse
-  \let\qedsymbol\m@syu@qed
-}
+  \askw@proof@begin{#1}{\textbf{．}}{\interlinepenalty\@M}%
+}{\askw@proof@end}
 
 %% --------------------------------------------------------------------
 %% 部の見出しと番号
@@ -685,9 +648,6 @@
 \presetkeys[m@syu]{setmytitle}{author,date}{}
 
 \newcommand{\setmytitle}[1]{%
-  \ifm@syu@setmytitle
-    \@m@syu@alreadytitlesetted
-  \fi
   \setkeys[m@syu]{setmytitle}{#1}%
   \m@syu@setmytitletrue
 }
@@ -697,9 +657,6 @@
 }
 
 \def\setmytitle@sec[#1]{%
-  \ifm@syu@setmytitle
-    \@m@syu@alreadytitlesetted
-  \fi
   \setkeys[m@syu]{setmytitle}{#1}%
   \m@syu@setmytitletrue
   \m@syu@mytitle
@@ -766,40 +723,36 @@
 %%%\thenumXX={hoge}
 %%%\p@enumXX={\theenumXX}
 %%%\labelenumXX={(\theenumXX)}のように定義すべき. (See Source2e)
-\newcount\c@sakura
+%% enumerate を始め，いまの階層の番号の形を決める．\ref の出力も同じ形になる．
+%% #1: 番号の形（##1 がカウンタ），#2: 見出しだけに付ける句点
+\def\askw@enum@begin#1#2{%
+  \begin{enumerate}%
+  \def\askw@enum@form##1{#1}%
+  \edef\askw@enum@ctr{enum\romannumeral\the\@enumdepth}%
+  \@xp\edef\csname the\askw@enum@ctr\endcsname{%
+    \unexpanded\@xp\@xp\@xp{\@xp\askw@enum@form\csname c@\askw@enum@ctr\endcsname}}%
+  \@xp\edef\csname label\askw@enum@ctr\endcsname{%
+    \@xp\@nx\csname the\askw@enum@ctr\endcsname#2}%
+}
+
 \newenvironment{sakura}
-  {\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\c@sakura\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-    (\romannumeral\the\c@sakura)}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
+  {\askw@enum@begin{(\romannumeral##1)}{}\setlength{\parindent}{1em}}
+  {\end{enumerate}}
 
 \newenvironment{bracketitemize}
-{\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-      $({\the\m@syu})$}%
-    \setlength{\parindent}{1em}%
-  }{\end{enumerate}}
+  {\askw@enum@begin{$({\number##1})$}{}\setlength{\parindent}{1em}}
+  {\end{enumerate}}
 
 \@ifpackageloaded{beamerbasemodes}{%beamerではstepは定義ズミ
 }{
   \newenvironment{step}
-  {\begin{enumerate}
-      \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-      {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-        Step~\the\m@syu.}%
-      \setlength{\parindent}{1em}%
-    }{\end{enumerate}}
+    {\askw@enum@begin{Step~\number##1}{.}\setlength{\parindent}{1em}}
+    {\end{enumerate}}
 }
 
 \newenvironment{defiterm}[2][0em]
-{\begin{enumerate}
-    \@xp\def\csname labelenum\romannumeral\the\@enumdepth\endcsname
-    {\@xp\m@syu\@xp=\csname c@enum\romannumeral\the\@enumdepth\endcsname\relax
-      (#2\the\m@syu)}\setlength{\leftskip}{#1}}
-{\end{enumerate}}
+  {\askw@enum@begin{(#2\number##1)}{}\setlength{\leftskip}{#1}}
+  {\end{enumerate}}
 
 \newcommand{\setenumdepth}[1]{%
   \ifnum #1<5 \@m@syu@toosmall
@@ -983,14 +936,14 @@
 \let\m@syu@cdot=\cdot
 
 \AtEndPreamble{
-  \def\cdots{%
+  \protected\def\cdots{%
     \ifmmode
       \m@syu@cdots
     \else
       \mbox{$\m@syu@cdots$}%
     \fi
   }
-  \def\cdot{%
+  \protected\def\cdot{%
     \ifmmode
       \m@syu@cdot
     \else
@@ -1077,51 +1030,6 @@
 }
 
 \newcommand{\addtoreset}[2]{\@addtoreset{#1}{#2}}
-
-%% --------------------------------------------------------------------
-%% 文献の引用
-%% --------------------------------------------------------------------
-%% m@syu@ams@<key> は ua-jecon.bst が .aux に書き出すラベル．
-%% 内部命令は ua-jecon.sty の \acite のものを上書きしないように askw@ で始める．
-\def\askw@cite@#1{[\csname m@syu@ams@\askw@cite@temp\endcsname, #1]}
-\def\askw@cite{[\csname m@syu@ams@\askw@cite@temp\endcsname]}
-
-\let\askw@cite@alt@\askw@cite@
-\let\askw@cite@alt\askw@cite
-
-\newcommand{\citechange}{%
-  \let\orig@cite\cite
-  \def\cite##1{%
-    \if@filesw\immediate\write\@auxout{\string\citation{##1}}\fi
-    \c@m@syu@cite=\z@\relax
-    \c@m@syu@cite@=\z@\relax
-    \let\askw@cite@\askw@cite@alt@
-    \let\askw@cite\askw@cite@alt
-    \@for\member:=##1\do{\advance\c@m@syu@cite\@ne}%
-    \@for\member:=##1\do{%
-      \ifnum\c@m@syu@cite=\@ne\relax
-        \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-          \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-        \fi
-      \else
-        \let\askw@cite@\relax
-        \let\askw@cite\relax
-        \advance\c@m@syu@cite@\@ne\relax
-        \ifnum\c@m@syu@cite@<\c@m@syu@cite\relax
-          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-          \fi
-          [\csname m@syu@ams@\member\endcsname,
-        \else
-          \@xp\ifx\csname m@syu@ams@\member\endcsname\relax
-            \PackageWarning{askw.sty}{\protect\member\space may not registered.}%
-          \fi
-          \csname m@syu@ams@\member\endcsname]%
-        \fi
-      \fi}%
-    \xdef\askw@cite@temp{##1}\@ifstar\askw@cite@\askw@cite
-  }
-}
 
 %% --------------------------------------------------------------------
 %% 人名の記録
