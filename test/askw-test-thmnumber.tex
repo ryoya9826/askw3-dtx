@@ -16,11 +16,15 @@
 \begin{defi} \assert{\thedefi}{1}本文． \end{defi}
 \begin{ex} \assert{\theex}{1}本文． \end{ex}
 \begin{sub} \assert{\thesub}{1.1}本文． \end{sub}
+\begin{equation} a \end{equation}
 \section{二つめ}
 % 節が変わっても通し番号になる
 \begin{thm} \assert{\thedefi}{2}本文． \end{thm}
 \begin{ex} \assert{\theex}{2}本文． \end{ex}
 % 親を指定した環境は，節ごとに番号を戻す
 \begin{sub} \assert{\thesub}{2.1}本文． \end{sub}
+% 数式番号も通し番号になる
+\begin{equation} b \end{equation}
+\assert{\theequation}{2}
 \typeout{askw-test-thmnumber: \the\failures\space failure(s)}
 \end{document}

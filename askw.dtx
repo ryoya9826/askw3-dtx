@@ -1,7 +1,7 @@
 % 
 % ^^A askw.dtx
 %
-% \CheckSum{2249}
+% \CheckSum{2237}
 % \changes{v0.0}{2017/01/22}{Making Start}
 % \changes{v1.0}{2018/10/10}{First release}
 % \changes{v1.1}{2019/10/31}{New function added! See update history}
@@ -12,10 +12,11 @@
 % \changes{v3.0}{2026/12/22}{Merge askw.sty and askw3.sty. Add templates}
 % \changes{v4.0}{2026/12/22}{Remove unused macros}
 % \changes{v4.1}{2026/12/22}{Separate \cs{theenumi} and \cs{labelenumi} in list environments}
+% \changes{v0.5}{2026/12/23}{Remove askw3.sty. Reset equation numbers by section with thmnumber=2,3}
 %
-% \title{askw package~v4.1}
+% \title{askw package~v0.5}
 % \author{Ryoya ANDO \thanks{twitter:@Reincarnatorsan, \protect\url{https://ryoya9826.github.io/}}}
-% \date{2026/12/22}
+% \date{2026/12/23}
 % \maketitle
 % \iffalse
 %<*driver>
@@ -106,11 +107,17 @@
 %	\item \cs{makethm}で作った環境の番号に従属するカウンタが，環境が進んでも0に戻らない．
 %	\item |thmnumber=1|（既定）のとき，節が変わると定理環境の番号が1に戻り，同じ番号が重なる．通し番号になるように直しました．\cs{newtheorem}|{envname}{labelname}[section]|のように親を指定した環境は，amsthmパッケージの本来の番号（1.1など）になります．
 %\end{itemize}
+%\subsubsection*{v0.5, 2026/12/23}
+%この版から番号を付け直しました．v4.1の次の版がv0.5です．
+%\begin{itemize}
+%	\item 互換用の\textsf{askw3.sty}を削除．|\usepackage{askw3}|と書いている文書は，|\usepackage{askw}|に書き換えてください．
+%	\item |thmnumber=2|と|thmnumber=3|のとき，数式番号も節ごとに1へ戻すように変更．これまでは，文書の側で戻さない限り(1.1), (1.2), (2.3)のように続いていました．
+%	\item hyperrefパッケージを読み込まない文書でも\cs{phantomsection}を書けるように変更（何もしない命令になります）．
+%\end{itemize}
 %\subsection{Files}
 %本体の\textsf{askw.sty}と，文書ごとに書き換えるひな形に分かれています．本体は\texttt{askw.dtx}から生成するので，直接は書き換えないでください．カスタマイズしたいときは，ひな形を文書と同じフォルダに写して編集します．
 %\begin{itemize}
 %	\item \textsf{askw.sty}：本体．
-%	\item \textsf{askw3.sty}：v2.11までの名前で読み込むための互換用ファイル．\texttt{askw.dtx}から生成します．
 %	\item \texttt{template/askw-math.sty}：数学記号の短い名前のひな形．本体がなくても使えます．
 %	\item \texttt{template/askw-note.sty}：ノートの体裁のひな形．本体と\textsf{askw-math.sty}を読み込みます．
 %\end{itemize}
@@ -141,12 +148,12 @@
 %\begin{titebend}
 % 厳密には２番目の省略可能引数には，すでに定義された環境名ではなく定義されたカウンタ名（内部で\cs{c@count}により管理されるカウンタに対する|{count}|を指定します．\LaTeX における\cs{addtocounter}などと同じ指定方法です）を指定します．例えば\cs{makethm}|{envname}[footnote]{labelname}|で番号が\cs{footnote}に追従するようになります（それを希望する状況はないでしょうけれど）．
 %\end{titebend}
-% 番号付けに関連するオプションとして，Preambleで\macro{askwoption}\cs{askwoption}|{thmnumber=3}|としておくと，番号付けがpart，section，定理環境の順番で並んで行われるようになります．また定理環境の番号はsectionが変わるごとにリセットされるようになります．例を見てみましょう（この文書ではpartを使用していないので便宜上1を出力させています）．\let\origthedefi\thedefi \def\thedefi{\arabic{part}.\thesection.\arabic{defi}}\setcounter{part}{1}
+% 番号付けに関連するオプションとして，Preambleで\macro{askwoption}\cs{askwoption}|{thmnumber=3}|としておくと，番号付けがpart，section，定理環境の順番で並んで行われるようになります．また定理環境と数式の番号はsectionが変わるごとにリセットされるようになります．例を見てみましょう（この文書ではpartを使用していないので便宜上1を出力させています）．\let\origthedefi\thedefi \def\thedefi{\arabic{part}.\thesection.\arabic{defi}}\setcounter{part}{1}
 %\begin{defi}
 %	contents
 %\end{defi}\let\thepart\origpart
 %
-% 同様に\cs{askwoption}|{thmnumber=2}|によりsection，定理環境の順で番号付けされます．また，これらのオプションの処理の関係で\cs{makethm}コマンドはプリアンブルで実行するようにしてください．v2.1現在はthmnumber は1,2,3のみ指定可能です（1はデフォルトと等価です）．注意点として，この連番機能はamsthmパッケージにより提供される\cs{newtheorem}命令によって作成された環境にも適用されることに注意してください．この機能はamsthmパッケージの拡張だと思ってしまうのがよいかもしれません．
+% 同様に\cs{askwoption}|{thmnumber=2}|によりsection，定理環境の順で番号付けされます（数式の番号も同様です）．また，これらのオプションの処理の関係で\cs{makethm}コマンドはプリアンブルで実行するようにしてください．v2.1現在はthmnumber は1,2,3のみ指定可能です（1はデフォルトと等価です）．注意点として，この連番機能はamsthmパッケージにより提供される\cs{newtheorem}命令によって作成された環境にも適用されることに注意してください．この機能はamsthmパッケージの拡張だと思ってしまうのがよいかもしれません．
 %
 %\cs{makethm}命令と\cs{newtheorem}命令のどちらで作成した環境も相互参照機能に対応しています．\cs{begin}|{envname}|と内容の間に\cs{label}\marg{label}とするのが良いでしょう．
 %
@@ -438,7 +445,7 @@
 %    \begin{macrocode}
 %<*askw>
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw}[2026/12/22 v4.1 Personal macro collection]
+\ProvidesPackage{askw}[2026/12/23 v0.5 Personal macro collection]
 
 %% --------------------------------------------------------------------
 %% 準備
@@ -551,17 +558,24 @@
 \AtEndPreamble{
 \@ifpackageloaded{hyperref}{
   \def\m@syu@href{\refstepcounter{Item}\global\protected@edef\@currentHref{Item.\arabic{Item}}}
-}{\def\m@syu@href{\relax}}
+}{%
+  \def\m@syu@href{\relax}%
+  %% hyperref がなくても \phantomsection を書けるようにする
+  \providecommand\phantomsection{}%
+}
 }
 
 \AtEndPreamble{
   %%%thmnumber
+  %% 番号に節を含めるときは，数式番号も定理環境と同じように節ごとに戻す
   \if@thmnumthr
     \def\theequation{\thepart.\thesection.\arabic{equation}}
+    \@addtoreset{equation}{section}
     \m@syu@thmelt
   \else
     \if@thmnumtwo
       \def\theequation{\thesection.\arabic{equation}}
+      \@addtoreset{equation}{section}
       \m@syu@thmtwoelt
     \else
       \def\theequation{\arabic{equation}}
@@ -1556,22 +1570,6 @@
 
 \newcommand{\TODO}[1][]{\PackageWarning{askw.sty}{TODO! #1}}
 %</askw>
-%    \end{macrocode}
-%
-%\section{\textsf{askw3.sty}の実装}
-% v2.11までの名前で読み込む文書のための互換用ファイルです．
-%    \begin{macrocode}
-%<*askw3>
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw3}[2026/12/22 v4.1 Compatibility wrapper for askw]
-
-\DeclareOption*{\PassOptionsToPackage{\CurrentOption}{askw}}
-\ProcessOptions\relax
-\RequirePackage{askw}[2026/12/22]
-\@ifundefined{masyulengtha}{\newlength\masyulengtha}{}
-\@ifundefined{masyulengthb}{\newlength\masyulengthb}{}
-\@ifundefined{masyulengthc}{\newlength\masyulengthc}{}
-%</askw3>
 %    \end{macrocode}
 %
 % \Finale

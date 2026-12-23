@@ -15,7 +15,7 @@
 
 %%-->
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{askw}[2026/12/22 v4.1 Personal macro collection]
+\ProvidesPackage{askw}[2026/12/23 v0.5 Personal macro collection]
 
 %% --------------------------------------------------------------------
 %% 準備
@@ -128,17 +128,24 @@
 \AtEndPreamble{
 \@ifpackageloaded{hyperref}{
   \def\m@syu@href{\refstepcounter{Item}\global\protected@edef\@currentHref{Item.\arabic{Item}}}
-}{\def\m@syu@href{\relax}}
+}{%
+  \def\m@syu@href{\relax}%
+  %% hyperref がなくても \phantomsection を書けるようにする
+  \providecommand\phantomsection{}%
+}
 }
 
 \AtEndPreamble{
   %%%thmnumber
+  %% 番号に節を含めるときは，数式番号も定理環境と同じように節ごとに戻す
   \if@thmnumthr
     \def\theequation{\thepart.\thesection.\arabic{equation}}
+    \@addtoreset{equation}{section}
     \m@syu@thmelt
   \else
     \if@thmnumtwo
       \def\theequation{\thesection.\arabic{equation}}
+      \@addtoreset{equation}{section}
       \m@syu@thmtwoelt
     \else
       \def\theequation{\arabic{equation}}

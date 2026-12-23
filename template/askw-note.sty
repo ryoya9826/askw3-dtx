@@ -12,7 +12,7 @@
 
 %% 日付を指定するのは，TeX のツリーに残った古い askw.sty が
 %% 読まれたときに警告を出すためである．
-\RequirePackage{askw}[2026/12/22]
+\RequirePackage{askw}[2026/12/23]
 \RequirePackage{askw-math}
 
 %% 枠が頁をまたげるようにするには thmframe=tcolorbox を加える．
@@ -23,7 +23,6 @@
 \c@tocdepth=\@ne
 
 \@addtoreset{section}{part}
-\@addtoreset{equation}{section}
 
 \newtheoremstyle{m@syustyle}{}{}{\normalfont}{}{\normalfont}{}{ }{}
 \newtheoremstyle{exerstyle}{}{}{\normalfont}{}{\bfseries}{．}{ }{}
@@ -95,9 +94,5 @@
   \protected@edef\@currentlabel{定理\thedefi~\Alph{quote}}%
   \m@syu@thmbox@begin{定理\textit{\thedefi~\Alph{quote}}\m@syu@thmlabel{#1}}{}}
   {\m@syu@thmbox@end}
-
-\AtEndPreamble{
-  \@ifpackageloaded{hyperref}{\relax}{\let\phantomsection\relax}
-}
 
 \endinput
