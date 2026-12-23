@@ -1,0 +1,28 @@
+% 数式番号のリセットと，hyperref がないときの \phantomsection の確認．
+% askw-test.tex と同じように組版し，最後に「askw-test-equation: 0 failure(s)」と
+% 表示されれば合格である．thmnumber=3 は次のようにして確かめられる．
+%   uplatex '\def\testthmnumber{3}\input{askw-test-equation}'
+\documentclass[uplatex,dvi=dvipdfmx,ja=standard]{bxjsarticle}
+\usepackage{askw}
+\ifdefined\testthmnumber\else\def\testthmnumber{2}\fi
+\edef\next{\noexpand\askwoption{thmnumber=\testthmnumber}}\next
+\makeatletter
+\newcount\failures
+\newcommand\assert[2]{\ifnum\pdfstrcmp{#1}{#2}=\z@\else
+  \global\advance\failures\@ne \typeout{NG: [#1] <> [#2]}\fi}
+\def\prefix{\ifnum\testthmnumber=\thr@@\thepart.\fi}
+\makeatother
+\begin{document}
+\part{章}
+\section{一つめ}
+\begin{equation} a \end{equation}
+\begin{equation} b \end{equation}
+\assert{\theequation}{\prefix1.2}
+\section{二つめ}
+% 節が変わると 1 に戻る
+\begin{equation} c \end{equation}
+\assert{\theequation}{\prefix2.1}
+% hyperref がなくてもエラーにならない
+\phantomsection\addcontentsline{toc}{section}{目次に足す項目}
+\typeout{askw-test-equation: \the\failures\space failure(s)}
+\end{document}

@@ -29,6 +29,11 @@ tlarray パッケージへの依存関係を解消. 人名索引機能 (\namelab
 #### v4.1, 2026/12/22
 `sakura` などの項目を `\ref` で参照すると，括弧などを除いた番号だけを出力するように変更．
 `eqv` の条件の番号，`\makethm` に従属するカウンタ，`thmnumber=1` の通し番号の不具合を修正．
+#### v0.5, 2026/12/23
+この版から番号を付け直した．v4.1 の次の版が v0.5 である．
+互換用の `askw3.sty` を削除．
+`thmnumber=2`，`3` のとき，数式番号も節ごとに戻すように変更．
+hyperref パッケージがなくても `\phantomsection` を書けるように変更．
 ### 前提環境
 
 * TeX エンジン： pTeX/upTeX
@@ -53,11 +58,11 @@ tlarray パッケージへの依存関係を解消. 人名索引機能 (\namelab
 | `askw.ins` | DocStrip インストーラファイル |
 | `askw.pdf` | 説明書 |
 | `askw.sty` | 本体（生成物）．定理環境，見出し，目次，箇条書き，数式の補助命令 |
-| `askw3.sty` | v2.11 までの名前で読み込むための互換用ファイル（生成物） |
 | `template/askw-note.sty` | ノートの体裁のひな形．`askw.sty` と `askw-math.sty` を読み込む |
 | `template/askw-math.sty` | 数学記号の短い名前（`\spec`，`\ideal`，`\Z` など）のひな形．単独でも使える |
 | `test/askw-test.tex` | 動作確認用の文書 |
 | `test/askw-test-thmnumber.tex` | 定理番号の既定の設定（`thmnumber=1`）の動作確認用の文書 |
+| `test/askw-test-equation.tex` | 数式番号のリセットと `\phantomsection` の動作確認用の文書 |
 
 ### インストール
 
@@ -94,7 +99,7 @@ dvipdfmx askw.dvi
 
 #### 以前の様式からの移行
 
-- `askw.sty`，`askw3.sty`：新しい `askw.sty` に差し替える．`askw3` の名前でも読み込める．
+- `askw.sty`，`askw3.sty`：新しい `askw.sty` に差し替える．`\usepackage{askw3}` は `\usepackage{askw}` に書き換える．
 - `adjustmentforme.sty`，`m@syu@operator.tex`：それぞれ `askw-note.sty` と `askw-math.sty` の元になったファイルである．カスタマイズ用なので，既存の文書ではそのまま使い続けられる．
 - `overload.sty`：`askw.sty` は使わなくなった．`\spanned` の `\delimend` は残っていてもよい．
 
